@@ -1,6 +1,7 @@
 {
   "routes": [
-    { "path": "/", "title": "SKY Studio — Research community" },
+    { "path": "/", "title": "SKY Studio — Student research studio" },
+    { "path": "/auth", "title": "SKY Studio — Sign in" },
     { "path": "/404", "title": "SKY Studio — Not found" }
   ]
 }
