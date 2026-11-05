@@ -31,3 +31,11 @@
 - [x] Make notifications, settings, profile editing, account/logout, shop, plans, and payment-history controls functional.
 - [x] Keep mobile navigation labeled and preserve visible balance/account context.
 - [x] Verify typecheck, existing auth/platform tests, database migration, production build, route manifest, and responsive Preview renders before checkpointing.
+
+## Prototype authentication and loading mode
+- [x] Show a full-screen white cinematic loader with the cloud mark centered, then animate SKY descending from behind it with depth, lighting, shimmer, and reduced-motion handling before revealing auth.
+- [x] Show an accessible dark premium login form with email, password, Log in, and Remember me controls.
+- [x] On login, do not authenticate or create an account; show “Login is currently unavailable. Please try again later.” after realistic loading feedback.
+- [x] Persist only the remembered email locally when Remember me is selected; never persist passwords.
+- [x] On logout, do not destroy the session; show “Logout is currently unavailable. Please try again later.”
+- [x] Add a floating/integrated Concierge panel that shows a loading state and then “The AI concierge is currently unavailable. Please try again later.” without generating an AI response.

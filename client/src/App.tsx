@@ -1,8 +1,10 @@
 import { Toaster } from "@/components/ui/sonner";
+import { useState } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
+import LoadingScreen from "./components/LoadingScreen";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Auth from "./pages/Auth";
@@ -19,6 +21,8 @@ function Router() {
 }
 
 function App() {
+  const [isBooting, setIsBooting] = useState(true);
+  if (isBooting) return <LoadingScreen onComplete={() => setIsBooting(false)} />;
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
