@@ -37,5 +37,5 @@
 - [x] Show an accessible dark premium login form with email, password, Log in, and Remember me controls.
 - [x] On login, do not authenticate or create an account; show “Login is currently unavailable. Please try again later.” after realistic loading feedback.
 - [x] Persist only the remembered email locally when Remember me is selected; never persist passwords.
-- [x] On logout, do not destroy the session; show “Logout is currently unavailable. Please try again later.”
-- [x] Add a floating/integrated Concierge panel that shows a loading state and then “The AI concierge is currently unavailable. Please try again later.” without generating an AI response.
+- [x] Logout uses the server session mutation, clears the session cookie, and returns the user to `/auth`; failures surface as a specific toast rather than a dead-end unavailable message.
+- [x] Add a floating/integrated Concierge panel with loading feedback and a usable coaching response before login; the authenticated Concierge uses the server adapter and falls back to offline coaching guidance when Hugging Face returns an unavailable/credits response.

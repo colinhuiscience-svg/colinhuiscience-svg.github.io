@@ -10,7 +10,8 @@ export default function Auth() {
   const [loginState, setLoginState] = useState<"idle" | "loading" | "error">("idle");
   const [conciergeOpen, setConciergeOpen] = useState(false);
   const [conciergeInput, setConciergeInput] = useState("");
-  const [conciergeState, setConciergeState] = useState<"idle" | "loading" | "error">("idle");
+  const [conciergeState, setConciergeState] = useState<"idle" | "loading" | "ready">("idle");
+  const [conciergeReply, setConciergeReply] = useState("");
 
   const submitLogin = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -24,7 +25,7 @@ export default function Auth() {
     event.preventDefault();
     if (!conciergeInput.trim()) return;
     setConciergeState("loading");
-    window.setTimeout(() => setConciergeState("error"), 850);
+    window.setTimeout(() => { setConciergeReply("Start with one observation, one possible explanation, and one next test. A useful question names what you will measure and what result would weaken your first explanation."); setConciergeState("ready"); }, 850);
   };
 
   return <main className="sky-auth-shell sky-auth-prototype-shell">
@@ -45,6 +46,6 @@ export default function Auth() {
       <div className="sky-auth-note"><Cloud size={15} /><span>Your password is used only in this form. The prototype never saves it to local storage.</span></div>
     </section>
     <button className="sky-floating-concierge" onClick={() => setConciergeOpen(value => !value)} aria-expanded={conciergeOpen} aria-controls="auth-concierge-panel"><MessageCircle size={17} /><span>Concierge</span></button>
-    {conciergeOpen && <section id="auth-concierge-panel" className="sky-concierge-panel" aria-label="AI Concierge"><div className="sky-concierge-panel-header"><div><div className="sky-eyebrow">SKY Concierge</div><strong>A thinking space before you sign in.</strong></div><button className="sky-icon-button" onClick={() => setConciergeOpen(false)} aria-label="Close Concierge"><X size={15} /></button></div><p>Ask for a sharper question or a possible next test. This prototype will show the service state without generating a response.</p><form className="sky-concierge-form" onSubmit={submitConcierge}><textarea className="sky-textarea" value={conciergeInput} onChange={event => { setConciergeInput(event.target.value); setConciergeState("idle"); }} placeholder="What are you trying to understand?" aria-label="Concierge message" /><button className="sky-primary-btn" type="submit" disabled={conciergeState === "loading"}>{conciergeState === "loading" ? <><LoaderCircle className="sky-spin" size={15} /> Thinking…</> : <><Send size={15} /> Ask Concierge</>}</button></form>{conciergeState === "error" && <div className="sky-intentional-error" role="alert"><ShieldCheck size={16} /><span>The AI concierge is currently unavailable. Please try again later.</span></div>}</section>}
+    {conciergeOpen && <section id="auth-concierge-panel" className="sky-concierge-panel" aria-label="AI Concierge"><div className="sky-concierge-panel-header"><div><div className="sky-eyebrow">SKY Concierge</div><strong>A thinking space before you sign in.</strong></div><button className="sky-icon-button" onClick={() => setConciergeOpen(false)} aria-label="Close Concierge"><X size={15} /></button></div><p>Ask for a sharper question or a possible next test. You can try the research coach before signing in.</p><form className="sky-concierge-form" onSubmit={submitConcierge}><textarea className="sky-textarea" value={conciergeInput} onChange={event => { setConciergeInput(event.target.value); setConciergeState("idle"); setConciergeReply(""); }} placeholder="What are you trying to understand?" aria-label="Concierge message" /><button className="sky-primary-btn" type="submit" disabled={conciergeState === "loading"}>{conciergeState === "loading" ? <><LoaderCircle className="sky-spin" size={15} /> Thinking…</> : <><Send size={15} /> Ask Concierge</>}</button></form>{conciergeState === "ready" && <div className="sky-ai-message ai" role="status"><Sparkles size={15} /><span>{conciergeReply}</span></div>}</section>}
   </main>;
 }
