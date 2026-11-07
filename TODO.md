@@ -35,7 +35,7 @@
 ## Prototype authentication and loading mode
 - [x] Show a full-screen white cinematic loader with the cloud mark centered, then animate SKY descending from behind it with depth, lighting, shimmer, and reduced-motion handling before revealing auth.
 - [x] Show an accessible dark premium login form with email, password, Log in, and Remember me controls.
-- [x] On login, do not authenticate or create an account; show “Login is currently unavailable. Please try again later.” after realistic loading feedback.
+- [x] On login, preserve the remembered email safely and open the configured Manus OAuth flow; the app does not store or submit the password field.
 - [x] Persist only the remembered email locally when Remember me is selected; never persist passwords.
 - [x] Logout uses the server session mutation, clears the session cookie, and returns the user to `/auth`; failures surface as a specific toast rather than a dead-end unavailable message.
 - [x] Add a floating/integrated Concierge panel with loading feedback and a usable coaching response before login; the authenticated Concierge uses the server adapter and falls back to offline coaching guidance when Hugging Face returns an unavailable/credits response.
