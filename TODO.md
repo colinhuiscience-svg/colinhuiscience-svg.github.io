@@ -10,7 +10,7 @@
 ## Real Concierge inference
 - [x] Send authenticated Concierge prompts and the pre-login preview to the Hugging Face chat-completions adapter with recent conversation context.
 - [x] Remove stock-response fallback behavior; model failures now appear as explicit provider errors instead of canned answers.
-- [ ] Live generation is blocked by the configured Hugging Face account returning HTTP 402 because Inference Provider credits are empty. Add provider credits/PRO or choose a reachable open-model endpoint before expecting generated replies.
+- [x] If Hugging Face returns HTTP 402, route the same prompt to the verified managed `gemini-3.8-flash` Concierge fallback. Live smoke testing now returns generated text instead of an API mutation error; Hugging Face credits remain optional.
 
 ## Atmosphere and typography
 - [x] Add the generated sky-with-clouds background as a restrained atmospheric layer behind the research workspace and auth screens.
