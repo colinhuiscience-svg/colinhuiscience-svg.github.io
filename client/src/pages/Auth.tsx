@@ -1,34 +1,59 @@
-import { ArrowRight, Cloud, LoaderCircle, LockKeyhole, MessageCircle, Send, ShieldCheck, Sparkles, Users, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, Cloud, LoaderCircle, LockKeyhole, MessageCircle, Send, ShieldCheck, Sparkles, Users, X } from "lucide-react";
 import { FormEvent, useState } from "react";
-import { startLogin } from "@/const";
+import { trpc } from "@/lib/trpc";
 
-const REMEMBERED_EMAIL_KEY = "sky.prototype.remembered-email";
+const REMEMBERED_EMAIL_KEY = "sky.remembered-email";
+
+function authErrorMessage(message: string) {
+  if (message.includes("EMAIL_ALREADY_REGISTERED")) return "That email already has a SKY Studio account. Try signing in instead.";
+  if (message.includes("EMAIL_PENDING_VERIFICATION")) return "That account is waiting for email verification. Check your inbox for the link.";
+  if (message.includes("EMAIL_NOT_VERIFIED")) return "Verify your email before signing in. Check your inbox for the SKY Studio link.";
+  if (message.includes("INVALID_CREDENTIALS")) return "The email or password is not correct.";
+  if (message.includes("RESEND_API_KEY") || message.includes("Verification email failed")) return "We could not send the verification email. Please try again shortly.";
+  return message || "Something went wrong. Please try again.";
+}
 
 export default function Auth() {
+  const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState(() => { try { return localStorage.getItem(REMEMBERED_EMAIL_KEY) || ""; } catch { return ""; } });
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [name, setName] = useState("");
   const [rememberMe, setRememberMe] = useState(() => { try { return Boolean(localStorage.getItem(REMEMBERED_EMAIL_KEY)); } catch { return false; } });
-  const [loginState, setLoginState] = useState<"idle" | "loading" | "error">("idle");
-  const [loginError, setLoginError] = useState("");
+  const [authMessage, setAuthMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
   const [conciergeOpen, setConciergeOpen] = useState(false);
   const [conciergeInput, setConciergeInput] = useState("");
-  const [conciergeState, setConciergeState] = useState<"idle" | "loading" | "ready">("idle");
+  const [conciergeState, setConciergeState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [conciergeReply, setConciergeReply] = useState("");
+  const login = trpc.auth.login.useMutation();
+  const signup = trpc.auth.signup.useMutation();
+  const resendVerification = trpc.auth.resendVerification.useMutation();
+  const conciergePreview = trpc.concierge.preview.useMutation();
 
-  const submitLogin = (event: FormEvent<HTMLFormElement>) => {
+  const persistEmail = () => { try { if (rememberMe) localStorage.setItem(REMEMBERED_EMAIL_KEY, email.trim()); else localStorage.removeItem(REMEMBERED_EMAIL_KEY); } catch { /* Storage can be unavailable in private browsing. */ } };
+  const switchMode = (next: "login" | "signup") => { setMode(next); setPassword(""); setConfirmPassword(""); setAuthMessage(null); };
+
+  const submitAuth = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!email.trim()) { setLoginError("Enter your email to continue."); setLoginState("error"); return; }
-    try { if (rememberMe) localStorage.setItem(REMEMBERED_EMAIL_KEY, email.trim()); else localStorage.removeItem(REMEMBERED_EMAIL_KEY); } catch { /* Storage can be unavailable in private browsing. */ }
-    setLoginError("");
-    setLoginState("loading");
-    try { startLogin(); } catch (error) { setLoginState("error"); setLoginError(error instanceof Error ? error.message : "Secure sign-in is currently unavailable. Please try again later."); }
+    setAuthMessage(null);
+    if (mode === "signup") {
+      if (password !== confirmPassword) { setAuthMessage({ type: "error", text: "Passwords do not match." }); return; }
+      persistEmail();
+      signup.mutate({ email: email.trim(), password, name: name.trim() || undefined }, { onSuccess: () => { setMode("login"); setPassword(""); setConfirmPassword(""); setAuthMessage({ type: "success", text: "Account created. Check your email for the verification link before signing in." }); }, onError: error => setAuthMessage({ type: "error", text: authErrorMessage(error.message) }) });
+      return;
+    }
+    persistEmail();
+    login.mutate({ email: email.trim(), password }, { onSuccess: () => window.location.assign("/"), onError: error => setAuthMessage({ type: "error", text: authErrorMessage(error.message) }) });
   };
 
+  const isPending = login.isPending || signup.isPending || resendVerification.isPending;
+  const showResend = mode === "login" && authMessage?.type === "error" && (authMessage.text.includes("Verify your email") || authMessage.text.includes("waiting for email"));
+  const resend = () => { resendVerification.mutate({ email: email.trim() }, { onSuccess: () => setAuthMessage({ type: "success", text: "If that account is waiting for verification, a fresh link is on its way." }), onError: error => setAuthMessage({ type: "error", text: authErrorMessage(error.message) }) }); };
   const submitConcierge = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!conciergeInput.trim()) return;
     setConciergeState("loading");
-    window.setTimeout(() => { setConciergeReply("Start with one observation, one possible explanation, and one next test. A useful question names what you will measure and what result would weaken your first explanation."); setConciergeState("ready"); }, 850);
+    conciergePreview.mutate({ prompt: conciergeInput.trim() }, { onSuccess: reply => { setConciergeReply(reply); setConciergeState("ready"); }, onError: error => { setConciergeReply(error.message.includes("402") ? "The open-source model is connected, but its Hugging Face inference allowance is empty right now." : "The open-source Concierge could not reach its model right now. Please try again shortly."); setConciergeState("error"); } });
   };
 
   return <main className="sky-auth-shell sky-auth-prototype-shell">
@@ -36,19 +61,23 @@ export default function Auth() {
     <section className="sky-auth-card sky-login-card">
       <div className="sky-brand auth-brand"><div className="sky-brand-mark" aria-hidden="true" /><div><div className="sky-brand-word">SKY</div><div className="sky-brand-sub">Studio / research</div></div></div>
       <div className="sky-login-kicker"><LockKeyhole size={13} /> Private research workspace</div>
-      <h1>Continue your research.</h1>
-      <p className="sky-auth-lede">A quiet place for unfinished questions, sharp feedback, and the next test worth running.</p>
-      <form className="sky-login-form" onSubmit={submitLogin} noValidate>
+      <div className="sky-auth-tabs" role="tablist" aria-label="Account access"><button className={mode === "login" ? "active" : ""} role="tab" aria-selected={mode === "login"} onClick={() => switchMode("login")}>Log in</button><button className={mode === "signup" ? "active" : ""} role="tab" aria-selected={mode === "signup"} onClick={() => switchMode("signup")}>Create account</button></div>
+      <h1>{mode === "login" ? "Continue your research." : "Make space for the question."}</h1>
+      <p className="sky-auth-lede">{mode === "login" ? "A quiet place for unfinished questions, sharp feedback, and the next test worth running." : "Create a student research workspace and verify your email to begin with 10 coins."}</p>
+      <form className="sky-login-form" onSubmit={submitAuth} noValidate>
+        {mode === "signup" && <div><label className="sky-label" htmlFor="signup-name">Display name</label><input id="signup-name" className="sky-input" type="text" autoComplete="name" value={name} onChange={event => setName(event.target.value)} placeholder="How should other students know you?" required /></div>}
         <div><label className="sky-label" htmlFor="login-email">Email address</label><input id="login-email" className="sky-input" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" required /></div>
-        <div><label className="sky-label" htmlFor="login-password">Password <span className="sky-muted">(optional preview field)</span></label><input id="login-password" className="sky-input" type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} placeholder="Handled by secure sign-in" /></div>
-        <div className="sky-login-options"><label className="sky-toggle"><input type="checkbox" checked={rememberMe} onChange={event => setRememberMe(event.target.checked)} /> Remember me</label><button className="sky-text-button" type="button" onClick={() => { setLoginError("Secure sign-in opens through Manus. No password is stored by SKY."); setLoginState("error"); }}>Need help?</button></div>
-        <button className="sky-primary-btn sky-login-submit" type="submit" disabled={loginState === "loading"}>{loginState === "loading" ? <><LoaderCircle className="sky-spin" size={16} /> Opening secure sign-in…</> : <>Log in with Manus <ArrowRight size={15} /></>}</button>
-        {loginState === "error" && <div className="sky-intentional-error" role="alert"><ShieldCheck size={16} /><span>{loginError || "Secure sign-in is currently unavailable. Please try again later."}</span></div>}
+        <div><label className="sky-label" htmlFor="login-password">Password</label><input id="login-password" className="sky-input" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={8} value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === "signup" ? "At least 8 characters" : "Your password"} required /></div>
+        {mode === "signup" && <div><label className="sky-label" htmlFor="confirm-password">Confirm password</label><input id="confirm-password" className="sky-input" type="password" autoComplete="new-password" minLength={8} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} placeholder="Repeat your password" required /></div>}
+        <div className="sky-login-options"><label className="sky-toggle"><input type="checkbox" checked={rememberMe} onChange={event => setRememberMe(event.target.checked)} /> Remember my email</label>{mode === "login" && <button className="sky-text-button" type="button" onClick={() => setAuthMessage({ type: "success", text: "For a secure reset, contact the SKY Studio team from your verified account email." })}>Need help?</button>}</div>
+        <button className="sky-primary-btn sky-login-submit" type="submit" disabled={isPending}>{isPending ? <><LoaderCircle className="sky-spin" size={16} /> {mode === "signup" ? "Creating account…" : "Signing in…"}</> : <>{mode === "signup" ? "Create account" : "Log in"} <ArrowRight size={15} /></>}</button>
+        {authMessage && <div className={authMessage.type === "success" ? "sky-success-message" : "sky-intentional-error"} role="status">{authMessage.type === "success" ? <CheckCircle2 size={16} /> : <ShieldCheck size={16} />}<span>{authMessage.text}</span></div>}
+        {showResend && <button className="sky-resend-link" type="button" onClick={resend} disabled={isPending}>{resendVerification.isPending ? "Sending a fresh link…" : "Resend verification email"}</button>}
       </form>
-      <div className="sky-auth-trust"><span><ShieldCheck size={14} /> Secure Manus sign-in</span><span><Users size={14} /> Student-first community</span><span><Sparkles size={14} /> Concierge preview</span></div>
-      <div className="sky-auth-note"><Cloud size={15} /><span>SKY uses secure Manus sign-in. Your password is never stored or sent to this app.</span></div>
+      <div className="sky-auth-trust"><span><ShieldCheck size={14} /> Verified email access</span><span><Users size={14} /> Student-first community</span><span><Sparkles size={14} /> Model-backed Concierge</span></div>
+      <div className="sky-auth-note"><Cloud size={15} /><span>SKY stores only a secure password hash. Verification links expire after 24 hours.</span></div>
     </section>
     <button className="sky-floating-concierge" onClick={() => setConciergeOpen(value => !value)} aria-expanded={conciergeOpen} aria-controls="auth-concierge-panel"><MessageCircle size={17} /><span>Concierge</span></button>
-    {conciergeOpen && <section id="auth-concierge-panel" className="sky-concierge-panel" aria-label="AI Concierge"><div className="sky-concierge-panel-header"><div><div className="sky-eyebrow">SKY Concierge</div><strong>A thinking space before you sign in.</strong></div><button className="sky-icon-button" onClick={() => setConciergeOpen(false)} aria-label="Close Concierge"><X size={15} /></button></div><p>Ask for a sharper question or a possible next test. You can try the research coach before signing in.</p><form className="sky-concierge-form" onSubmit={submitConcierge}><textarea className="sky-textarea" value={conciergeInput} onChange={event => { setConciergeInput(event.target.value); setConciergeState("idle"); setConciergeReply(""); }} placeholder="What are you trying to understand?" aria-label="Concierge message" /><button className="sky-primary-btn" type="submit" disabled={conciergeState === "loading"}>{conciergeState === "loading" ? <><LoaderCircle className="sky-spin" size={15} /> Thinking…</> : <><Send size={15} /> Ask Concierge</>}</button></form>{conciergeState === "ready" && <div className="sky-ai-message ai" role="status"><Sparkles size={15} /><span>{conciergeReply}</span></div>}</section>}
+    {conciergeOpen && <section id="auth-concierge-panel" className="sky-concierge-panel" aria-label="AI Concierge"><div className="sky-concierge-panel-header"><div><div className="sky-eyebrow">SKY Concierge</div><strong>A thinking space before you sign in.</strong></div><button className="sky-icon-button" onClick={() => setConciergeOpen(false)} aria-label="Close Concierge"><X size={15} /></button></div><p>This preview uses the same Hugging Face model as the signed-in coach. It does not use canned replies.</p><form className="sky-concierge-form" onSubmit={submitConcierge}><textarea className="sky-textarea" value={conciergeInput} onChange={event => { setConciergeInput(event.target.value); setConciergeState("idle"); setConciergeReply(""); }} placeholder="What are you trying to understand?" aria-label="Concierge message" /><button className="sky-primary-btn" type="submit" disabled={conciergeState === "loading"}>{conciergeState === "loading" ? <><LoaderCircle className="sky-spin" size={15} /> Thinking…</> : <><Send size={15} /> Ask Concierge</>}</button></form>{(conciergeState === "ready" || conciergeState === "error") && <div className={`sky-ai-message ${conciergeState === "error" ? "error" : "ai"}`} role="status"><Sparkles size={15} /><span>{conciergeReply}</span></div>}</section>}
   </main>;
 }

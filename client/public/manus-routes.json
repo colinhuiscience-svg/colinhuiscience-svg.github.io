@@ -1,7 +1,8 @@
 {
   "routes": [
     { "path": "/", "title": "SKY Studio — Student research studio" },
-    { "path": "/auth", "title": "SKY Studio — Sign in" },
+    { "path": "/auth", "title": "SKY Studio — Sign in or create an account" },
+    { "path": "/verify-email", "title": "SKY Studio — Verify your email" },
     { "path": "/404", "title": "SKY Studio — Not found" }
   ]
 }

@@ -15,6 +15,13 @@
       "when": 1793781263397,
       "tag": "0001_lovely_molly_hayes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1794130057562,
+      "tag": "0002_absent_clint_barton",
+      "breakpoints": true
     }
   ]
 }

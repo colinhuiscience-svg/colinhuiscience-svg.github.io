@@ -1,6 +1,6 @@
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { articles, coinTransactions, conciergeMessages, feedback, InsertUser, purchases, stripeEvents, users } from "../drizzle/schema";
+import { articles, coinTransactions, conciergeMessages, emailVerificationTokens, feedback, InsertUser, purchases, stripeEvents, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -31,6 +31,12 @@ export async function getUserByOpenId(openId: string) {
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
   return result[0];
 }
+export async function getUserByEmail(email: string) { const db = await getDb(); if (!db) return undefined; return (await db.select().from(users).where(eq(users.email, email)).limit(1))[0]; }
+export async function createEmailUser(input: { openId: string; email: string; passwordHash: string; name?: string | null }) { const db = await getDb(); if (!db) throw new Error("Database is not available"); const result = await db.insert(users).values({ openId: input.openId, email: input.email, passwordHash: input.passwordHash, name: input.name || null, loginMethod: "email", emailVerifiedAt: null, coins: 10 }); return Number(result[0].insertId); }
+export async function createEmailVerificationToken(userId: number, tokenHash: string, expiresAt: Date) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.update(emailVerificationTokens).set({ consumedAt: new Date() }).where(and(eq(emailVerificationTokens.userId, userId), isNull(emailVerificationTokens.consumedAt))); const result = await db.insert(emailVerificationTokens).values({ userId, tokenHash, expiresAt }); return Number(result[0].insertId); }
+export async function getActiveEmailVerificationToken(tokenHash: string) { const db = await getDb(); if (!db) return undefined; return (await db.select().from(emailVerificationTokens).where(and(eq(emailVerificationTokens.tokenHash, tokenHash), isNull(emailVerificationTokens.consumedAt))).limit(1))[0]; }
+export async function markEmailVerified(userId: number, tokenId: number) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.transaction(async tx => { await tx.update(emailVerificationTokens).set({ consumedAt: new Date() }).where(eq(emailVerificationTokens.id, tokenId)); await tx.update(users).set({ emailVerifiedAt: new Date(), lastSignedIn: new Date() }).where(eq(users.id, userId)); }); return getUserById(userId); }
+export async function touchEmailLogin(userId: number) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.update(users).set({ lastSignedIn: new Date() }).where(eq(users.id, userId)); return getUserById(userId); }
 export async function getUserById(id: number) { const db = await getDb(); if (!db) return undefined; return (await db.select().from(users).where(eq(users.id, id)).limit(1))[0]; }
 
 function parseTags(tags: string | null) { try { return tags ? JSON.parse(tags) as string[] : []; } catch { return tags ? tags.split(",").map(tag => tag.trim()).filter(Boolean) : []; } }
