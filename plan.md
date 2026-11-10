@@ -14,3 +14,25 @@ Refresh the visual system with a generated, text-free sky-and-cloud background s
 - `client/src/pages/VerifyEmail.tsx`: verification link consumption and success/error states.
 - `drizzle/schema.ts`, `drizzle/*.sql`: password credentials, verification timestamps, and one-time token persistence.
 - `client/public/sky-clouds.webp`: generated atmospheric background asset used by the app shell.
+
+
+## Approved feature pass
+
+Implement the approved first research desk slice: unified ArXiv/PubMed search, native in-app PDF reading, saved papers, quote annotations/highlights, side-by-side notes, and an in-context AI tutor/glossary. Keep the existing student research feed and Concierge intact.
+
+Implement Stripe in sandbox/test mode only. Keep the confirmed catalog: 10 coins $2, 30 coins $5, 75 coins $10, Buy me a coffee $3 one-time, and Premium $8/month with +10 monthly coins. Harden Checkout with server-side pricing, Stripe idempotency keys, signature-verified webhooks, event idempotency, Stripe-hosted receipts, subscription cancellation through the Stripe Billing Portal, transparent renewal/refund disclosures, and an admin-only payment-event view. Add draft legal pages and a launch checklist labeled for qualified-lawyer review.
+
+## Architecture additions
+
+- `server/research.ts`: server-side ArXiv and PubMed adapters with normalized paper records; no provider keys in the browser.
+- `drizzle/schema.ts` and `server/db.ts`: saved papers, annotations, side-by-side notes, AI-processing consent, checkout idempotency, and payment-event metadata.
+- `server/routers.ts`: protected research/library/note/tutor procedures, consent update, Stripe portal, and admin payment events.
+- `client/src/pages/ResearchDesk.tsx`: search results, paper reader iframe, highlight/annotation composer, notes panel, and in-context tutor/glossary panel.
+- `client/src/pages/Legal.tsx` and `client/src/pages/AdminPayments.tsx`: draft policy pages and admin-only payment event list.
+- `client/src/pages/Home.tsx` and `client/src/App.tsx`: navigation, consent affordance, legal/admin routes, and research desk entry point.
+
+## Constraints and design
+
+Stripe card data stays on Stripe Checkout. Secrets remain server-only. Checkout prices are defined on the server, receipts are handled by Stripe, webhooks are signature-verified and idempotent, and no Stripe Connect or payouts are introduced. Legal copy is draft text for lawyer review, not a claim of compliance or legal advice. AI use requires explicit user consent and includes an accuracy/professional-advice notice.
+
+Design movement: a quiet digital reading room with a pale atmospheric sky, dense research utility, and restrained editorial typography. Use a split-pane paper desk—search/library rail, large reader surface, and persistent notes/tutor rail—with cloud-blue source badges, yellow/green quote marks, and serif research titles paired with compact sans-serif controls.

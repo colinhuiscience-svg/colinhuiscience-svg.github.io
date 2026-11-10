@@ -14,6 +14,7 @@ export const users = mysqlTable("users", {
   focusValidationNote: text("focusValidationNote"),
   profileBio: text("profileBio"),
   notificationsEnabled: boolean("notificationsEnabled").default(true).notNull(),
+  aiProcessingConsent: boolean("aiProcessingConsent").default(false).notNull(),
   coins: int("coins").default(10).notNull(),
   premium: boolean("premium").default(false).notNull(),
   stripeCustomerId: varchar("stripeCustomerId", { length: 128 }),
@@ -82,6 +83,39 @@ export const conciergeMessages = mysqlTable("conciergeMessages", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => ({ userIdx: index("concierge_messages_user_idx").on(table.userId, table.createdAt) }));
 
+export const savedPapers = mysqlTable("savedPapers", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id),
+  source: mysqlEnum("source", ["arxiv", "pubmed"]).notNull(),
+  externalId: varchar("externalId", { length: 160 }).notNull(),
+  title: text("title").notNull(),
+  authors: text("authors").notNull(),
+  abstract: text("abstract"),
+  year: int("year"),
+  url: text("url").notNull(),
+  pdfUrl: text("pdfUrl"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({ userSourceIdx: uniqueIndex("saved_papers_user_source_idx").on(table.userId, table.source, table.externalId), userIdx: index("saved_papers_user_idx").on(table.userId, table.updatedAt) }));
+
+export const paperAnnotations = mysqlTable("paperAnnotations", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id),
+  paperId: int("paperId").notNull().references(() => savedPapers.id),
+  quote: text("quote").notNull(),
+  color: mysqlEnum("color", ["yellow", "green"]).notNull(),
+  note: text("note"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({ paperIdx: index("paper_annotations_paper_idx").on(table.paperId, table.createdAt), userIdx: index("paper_annotations_user_idx").on(table.userId) }));
+
+export const researchNotes = mysqlTable("researchNotes", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id),
+  paperId: int("paperId").notNull().references(() => savedPapers.id),
+  content: text("content").notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({ paperUserIdx: uniqueIndex("research_notes_paper_user_idx").on(table.paperId, table.userId) }));
+
 export const purchases = mysqlTable("purchases", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull().references(() => users.id),
@@ -90,10 +124,12 @@ export const purchases = mysqlTable("purchases", {
   coinAmount: int("coinAmount").default(0).notNull(),
   stripeSessionId: varchar("stripeSessionId", { length: 128 }),
   stripeSubscriptionId: varchar("stripeSubscriptionId", { length: 128 }),
+  checkoutIdempotencyKey: varchar("checkoutIdempotencyKey", { length: 128 }),
+  stripeCheckoutUrl: text("stripeCheckoutUrl"),
   status: mysqlEnum("status", ["processing", "succeeded", "cancelled", "failed"]).default("processing").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
-}, (table) => ({ sessionIdx: uniqueIndex("purchases_session_idx").on(table.stripeSessionId), userIdx: index("purchases_user_idx").on(table.userId, table.createdAt) }));
+}, (table) => ({ sessionIdx: uniqueIndex("purchases_session_idx").on(table.stripeSessionId), checkoutIdempotencyIdx: uniqueIndex("purchases_checkout_idempotency_idx").on(table.checkoutIdempotencyKey), userIdx: index("purchases_user_idx").on(table.userId, table.createdAt) }));
 
 export const stripeEvents = mysqlTable("stripeEvents", {
   id: varchar("id", { length: 128 }).primaryKey(),
@@ -107,4 +143,7 @@ export type Article = typeof articles.$inferSelect;
 export type Feedback = typeof feedback.$inferSelect;
 export type CoinTransaction = typeof coinTransactions.$inferSelect;
 export type ConciergeMessage = typeof conciergeMessages.$inferSelect;
+export type SavedPaper = typeof savedPapers.$inferSelect;
+export type PaperAnnotation = typeof paperAnnotations.$inferSelect;
+export type ResearchNote = typeof researchNotes.$inferSelect;
 export type Purchase = typeof purchases.$inferSelect;

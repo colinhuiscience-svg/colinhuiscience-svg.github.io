@@ -19,3 +19,18 @@
 
 ## Advertisements
 - [x] Generate two distinct SKY Studio advertisement versions: one focused on testable next steps and one on rough ideas plus real feedback.
+
+
+## Approved research desk slice
+- [x] Search ArXiv and PubMed from one authenticated SKY workspace search field and normalize results with title, authors, abstract, source, year, and full-text URL.
+- [x] Open a saved or searched paper in an in-app reader surface without forcing a download; show source attribution and a fallback open-in-new-tab action.
+- [x] Save papers to the user's library and persist quote annotations with yellow finding and green methodology types.
+- [x] Persist side-by-side research notes per saved paper and expose an in-context tutor/glossary action that sends only the selected paper context after explicit AI-processing consent.
+
+## Stripe sandbox security and disclosures
+- [x] Keep the current test-mode catalog and display final price, currency, billing period, automatic-renewal terms, cancellation path, refund draft, and support placeholder before checkout.
+- [x] Use Stripe-hosted Checkout only; never collect, store, transmit, or log raw card data, CVCs, Stripe secret keys, or webhook secrets in frontend code, logs, or database records.
+- [x] Add server-side Stripe idempotency keys, signature-verified webhook handling, event deduplication, and entitlement activation only from verified webhook events.
+- [x] Add Stripe Billing Portal cancellation and a protected admin payment-event view without exposing card or secret data.
+- [x] Add draft Terms, Privacy, Acceptable Use, refund, cookie/consent, AI disclaimer, and go-live checklist pages labeled for qualified-lawyer review; do not claim regulatory certification.
+- [x] Add explicit AI-processing consent before sending user prompts or paper context to external model providers; disclose that outputs may be inaccurate and are not professional advice.

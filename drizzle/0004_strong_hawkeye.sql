@@ -1,0 +1,1 @@
+ALTER TABLE `purchases` ADD CONSTRAINT `purchases_checkout_idempotency_idx` UNIQUE(`checkoutIdempotencyKey`);

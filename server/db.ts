@@ -1,6 +1,6 @@
-import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { articles, coinTransactions, conciergeMessages, emailVerificationTokens, feedback, InsertUser, purchases, stripeEvents, users } from "../drizzle/schema";
+import { articles, coinTransactions, conciergeMessages, emailVerificationTokens, feedback, InsertUser, paperAnnotations, purchases, researchNotes, savedPapers, stripeEvents, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -102,21 +102,47 @@ export async function addPendingFeedback(userId: number, articleId: number, body
 
 export async function listConciergeMessages(userId: number) { const db = await getDb(); if (!db) return []; return db.select().from(conciergeMessages).where(eq(conciergeMessages.userId, userId)).orderBy(conciergeMessages.createdAt); }
 export async function addConciergeTurn(userId: number, userText: string, assistantText: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.insert(conciergeMessages).values([{ userId, role: "user", content: userText }, { userId, role: "assistant", content: assistantText }]); }
+export async function savePaper(userId: number, input: { source: "arxiv" | "pubmed"; externalId: string; title: string; authors: string; abstract: string; year: number | null; url: string; pdfUrl: string | null }) {
+  const db = await getDb(); if (!db) throw new Error("Database is not available");
+  await db.insert(savedPapers).values({ ...input, userId }).onDuplicateKeyUpdate({ set: { title: input.title, authors: input.authors, abstract: input.abstract, year: input.year, url: input.url, pdfUrl: input.pdfUrl, updatedAt: new Date() } });
+  return (await db.select().from(savedPapers).where(and(eq(savedPapers.userId, userId), eq(savedPapers.source, input.source), eq(savedPapers.externalId, input.externalId))).limit(1))[0];
+}
+export async function listSavedPapers(userId: number) { const db = await getDb(); if (!db) return []; return db.select().from(savedPapers).where(eq(savedPapers.userId, userId)).orderBy(desc(savedPapers.updatedAt)); }
+export async function getSavedPaper(userId: number, paperId: number) { const db = await getDb(); if (!db) return undefined; return (await db.select().from(savedPapers).where(and(eq(savedPapers.id, paperId), eq(savedPapers.userId, userId))).limit(1))[0]; }
+export async function listPaperAnnotations(userId: number, paperId: number) { const db = await getDb(); if (!db) return []; return db.select().from(paperAnnotations).where(and(eq(paperAnnotations.userId, userId), eq(paperAnnotations.paperId, paperId))).orderBy(desc(paperAnnotations.createdAt)); }
+export async function addPaperAnnotation(userId: number, paperId: number, input: { quote: string; color: "yellow" | "green"; note?: string }) { const db = await getDb(); if (!db) throw new Error("Database is not available"); const paper = await getSavedPaper(userId, paperId); if (!paper) throw new Error("PAPER_NOT_FOUND"); const row = await db.insert(paperAnnotations).values({ userId, paperId, quote: input.quote, color: input.color, note: input.note || null }); return Number(row[0].insertId); }
+export async function getResearchNote(userId: number, paperId: number) { const db = await getDb(); if (!db) return undefined; return (await db.select().from(researchNotes).where(and(eq(researchNotes.userId, userId), eq(researchNotes.paperId, paperId))).limit(1))[0]; }
+export async function saveResearchNote(userId: number, paperId: number, content: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); const paper = await getSavedPaper(userId, paperId); if (!paper) throw new Error("PAPER_NOT_FOUND"); await db.insert(researchNotes).values({ userId, paperId, content }).onDuplicateKeyUpdate({ set: { content, updatedAt: new Date() } }); return getResearchNote(userId, paperId); }
+export async function setAiProcessingConsent(userId: number, consent: boolean) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.update(users).set({ aiProcessingConsent: consent }).where(eq(users.id, userId)); return getUserById(userId); }
 export async function listTransactions(userId: number) { const db = await getDb(); if (!db) return []; return db.select().from(coinTransactions).where(eq(coinTransactions.userId, userId)).orderBy(desc(coinTransactions.createdAt)).limit(30); }
 export async function listPurchases(userId: number) { const db = await getDb(); if (!db) return []; return db.select().from(purchases).where(eq(purchases.userId, userId)).orderBy(desc(purchases.createdAt)); }
-export async function createPendingPurchase(userId: number, kind: "coin_pack" | "coffee" | "premium", amountCents: number, coinAmount: number, stripeSessionId: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); const row = await db.insert(purchases).values({ userId, kind, amountCents, coinAmount, stripeSessionId, status: "processing" }); return Number(row[0].insertId); }
+export async function createPendingPurchase(userId: number, kind: "coin_pack" | "coffee" | "premium", amountCents: number, coinAmount: number, stripeSessionId: string, checkoutIdempotencyKey: string, stripeCheckoutUrl: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); const row = await db.insert(purchases).values({ userId, kind, amountCents, coinAmount, stripeSessionId, checkoutIdempotencyKey, stripeCheckoutUrl, status: "processing" }).onDuplicateKeyUpdate({ set: { stripeSessionId, stripeCheckoutUrl, updatedAt: new Date() } }); return Number(row[0].insertId); }
 export async function recordStripeEvent(eventId: string, type: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); try { await db.insert(stripeEvents).values({ id: eventId, type }); return true; } catch { return false; } }
-export async function fulfillPurchase(sessionId: string, eventId: string, type: "coin_pack" | "coffee" | "premium", userId: number, coins: number, subscriptionId?: string) {
+export async function listStripeEvents() { const db = await getDb(); if (!db) return []; return db.select({ id: stripeEvents.id, type: stripeEvents.type, createdAt: stripeEvents.createdAt }).from(stripeEvents).orderBy(desc(stripeEvents.createdAt)).limit(100); }
+export async function clearPremiumBySubscription(subscriptionId: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.update(users).set({ premium: false, stripeSubscriptionId: null }).where(eq(users.stripeSubscriptionId, subscriptionId)); await db.update(purchases).set({ status: "cancelled" }).where(eq(purchases.stripeSubscriptionId, subscriptionId)); }
+export async function fulfillPremiumRenewal(subscriptionId: string, eventId: string, customerId?: string) {
   const db = await getDb(); if (!db) throw new Error("Database is not available");
   return db.transaction(async tx => {
-    const fresh = await tx.insert(stripeEvents).values({ id: eventId, type: "checkout.session.completed" }).onDuplicateKeyUpdate({ set: { type: "checkout.session.completed" } });
-    void fresh;
+    try { await tx.insert(stripeEvents).values({ id: eventId, type: "invoice.paid" }); } catch { return; }
+    const user = (await tx.select({ id: users.id }).from(users).where(or(eq(users.stripeSubscriptionId, subscriptionId), customerId ? eq(users.stripeCustomerId, customerId) : eq(users.stripeSubscriptionId, subscriptionId))).limit(1))[0];
+    if (!user) return;
+    await tx.update(users).set({ premium: true, stripeSubscriptionId: subscriptionId, stripeCustomerId: customerId || undefined, coins: sql`${users.coins} + 10` }).where(eq(users.id, user.id));
+    await tx.insert(coinTransactions).values({ userId: user.id, amount: 10, kind: "premium_renewal", description: "Premium monthly coins" });
+  });
+}
+export async function fulfillPurchase(sessionId: string, eventId: string, type: "coin_pack" | "coffee" | "premium", userId: number, coins: number, subscriptionId?: string, customerId?: string) {
+  const db = await getDb(); if (!db) throw new Error("Database is not available");
+  return db.transaction(async tx => {
+    const alreadyHandled = (await tx.select({ id: stripeEvents.id }).from(stripeEvents).where(eq(stripeEvents.id, eventId)).limit(1))[0];
+    if (alreadyHandled) return;
+    try { await tx.insert(stripeEvents).values({ id: eventId, type: "checkout.session.completed" }); } catch { return; }
     const purchase = (await tx.select().from(purchases).where(eq(purchases.stripeSessionId, sessionId)).limit(1))[0];
     if (purchase?.status === "succeeded") return;
     if (purchase) await tx.update(purchases).set({ status: "succeeded", stripeSubscriptionId: subscriptionId || null }).where(eq(purchases.id, purchase.id));
     else await tx.insert(purchases).values({ userId, kind: type, amountCents: type === "premium" ? 800 : type === "coffee" ? 300 : 0, coinAmount: coins, stripeSessionId: sessionId, stripeSubscriptionId: subscriptionId || null, status: "succeeded" });
     if (type === "coin_pack" && coins > 0) { await tx.update(users).set({ coins: sql`${users.coins} + ${coins}` }).where(eq(users.id, userId)); await tx.insert(coinTransactions).values({ userId, amount: coins, kind: "purchase", description: `Purchased ${coins} coins` }); }
-    if (type === "premium") { await tx.update(users).set({ premium: true, stripeSubscriptionId: subscriptionId || null, coins: sql`${users.coins} + 10` }).where(eq(users.id, userId)); await tx.insert(coinTransactions).values({ userId, amount: 10, kind: "premium", description: "Premium monthly coins" }); }
+    if (type === "premium") { await tx.update(users).set({ premium: true, stripeSubscriptionId: subscriptionId || null, stripeCustomerId: customerId || null, coins: sql`${users.coins} + 10` }).where(eq(users.id, userId)); await tx.insert(coinTransactions).values({ userId, amount: 10, kind: "premium", description: "Premium monthly coins" }); }
+    else if (customerId) await tx.update(users).set({ stripeCustomerId: customerId }).where(eq(users.id, userId));
   });
 }
-export async function updateProfile(userId: number, input: { name?: string; profileBio?: string; notificationsEnabled?: boolean; focus?: string; focusValidated?: boolean; focusValidationNote?: string }) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.update(users).set(input).where(eq(users.id, userId)); return getUserById(userId); }
+export async function updateProfile(userId: number, input: { name?: string; profileBio?: string; notificationsEnabled?: boolean; aiProcessingConsent?: boolean; focus?: string; focusValidated?: boolean; focusValidationNote?: string }) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.update(users).set(input).where(eq(users.id, userId)); return getUserById(userId); }

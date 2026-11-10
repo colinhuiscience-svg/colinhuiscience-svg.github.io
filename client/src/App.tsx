@@ -9,6 +9,14 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Auth from "./pages/Auth";
 import VerifyEmail from "./pages/VerifyEmail";
+import Legal from "./pages/Legal";
+import AdminPayments from "./pages/AdminPayments";
+import { useParams } from "wouter";
+
+function LegalRoute() {
+  const { section } = useParams<{ section?: string }>();
+  return <Legal section={section || "terms"} />;
+}
 
 function Router() {
   return (
@@ -16,6 +24,8 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/auth" component={Auth} />
       <Route path="/verify-email" component={VerifyEmail} />
+      <Route path="/legal/:section" component={LegalRoute} />
+      <Route path="/admin/payments" component={AdminPayments} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
