@@ -36,3 +36,10 @@ Implement Stripe in sandbox/test mode only. Keep the confirmed catalog: 10 coins
 Stripe card data stays on Stripe Checkout. Secrets remain server-only. Checkout prices are defined on the server, receipts are handled by Stripe, webhooks are signature-verified and idempotent, and no Stripe Connect or payouts are introduced. Legal copy is draft text for lawyer review, not a claim of compliance or legal advice. AI use requires explicit user consent and includes an accuracy/professional-advice notice.
 
 Design movement: a quiet digital reading room with a pale atmospheric sky, dense research utility, and restrained editorial typography. Use a split-pane paper desk—search/library rail, large reader surface, and persistent notes/tutor rail—with cloud-blue source badges, yellow/green quote marks, and serif research titles paired with compact sans-serif controls.
+
+
+## AI-credit and support model
+
+The Concierge uses a separate AI-credit allowance, not publishing coins. Free accounts receive 10 successful Concierge or paper-tutor responses per monthly reset; Premium accounts receive 100. A credit is consumed only after consent is present and the provider returns successfully; provider failures refund the credit. Focus validation and community feedback moderation remain product-level operations rather than user Concierge conversations. The UI shows remaining credits and the Premium allowance.
+
+Support is handled as an external Buy Me a Coffee creator page. SKY will not call its plan “Buy Me a Coffee,” collect that donation through Stripe, or grant coins, AI credits, or Premium for the tip. The creator URL is a public runtime configuration value, and the button opens it in a new tab. The provider’s API is not needed for a simple donation link.

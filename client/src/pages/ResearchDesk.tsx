@@ -26,7 +26,7 @@ export default function ResearchDesk({ user, showToast }: Props) {
   const savedNote = trpc.research.note.useQuery({ paperId: active?.id || 0 }, { enabled: Boolean(active?.id) });
   const saveAnnotation = trpc.research.annotate.useMutation({ onSuccess: () => { setQuote(""); setAnnotationNote(""); annotations.refetch(); showToast("Annotation saved"); }, onError: error => showToast(error.message) });
   const saveNote = trpc.research.saveNote.useMutation({ onSuccess: () => { savedNote.refetch(); showToast("Notes saved"); }, onError: error => showToast(error.message) });
-  const tutor = trpc.research.tutor.useMutation({ onSuccess: answer => setTutorAnswer(answer), onError: error => showToast(error.message.includes("AI_CONSENT_REQUIRED") ? "Enable AI processing consent in your profile before using the tutor." : error.message) });
+  const tutor = trpc.research.tutor.useMutation({ onSuccess: result => setTutorAnswer(result.answer), onError: error => showToast(error.message.includes("AI_CONSENT_REQUIRED") ? "Enable AI processing consent in your profile before using the tutor." : error.message) });
   const papers = useMemo(() => (search.data || []) as Paper[], [search.data]);
 
   useEffect(() => { setNotes(savedNote.data?.content || ""); }, [savedNote.data?.content, active?.id]);

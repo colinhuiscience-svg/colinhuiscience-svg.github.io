@@ -36,6 +36,13 @@
       "when": 1794353847169,
       "tag": "0004_strong_hawkeye",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1794390850554,
+      "tag": "0005_short_hemingway",
+      "breakpoints": true
     }
   ]
 }

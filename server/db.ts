@@ -102,6 +102,25 @@ export async function addPendingFeedback(userId: number, articleId: number, body
 
 export async function listConciergeMessages(userId: number) { const db = await getDb(); if (!db) return []; return db.select().from(conciergeMessages).where(eq(conciergeMessages.userId, userId)).orderBy(conciergeMessages.createdAt); }
 export async function addConciergeTurn(userId: number, userText: string, assistantText: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.insert(conciergeMessages).values([{ userId, role: "user", content: userText }, { userId, role: "assistant", content: assistantText }]); }
+function nextMonth() { const date = new Date(); date.setMonth(date.getMonth() + 1); return date; }
+export async function consumeAiCredit(userId: number) {
+  const db = await getDb(); if (!db) throw new Error("Database is not available");
+  return db.transaction(async tx => {
+    const row = (await tx.select({ aiCredits: users.aiCredits, aiCreditsResetAt: users.aiCreditsResetAt, premium: users.premium }).from(users).where(eq(users.id, userId)).limit(1))[0];
+    if (!row) throw new Error("USER_NOT_FOUND");
+    let credits = row.aiCredits;
+    let resetAt = row.aiCreditsResetAt;
+    if (!resetAt || resetAt <= new Date()) {
+      credits = row.premium ? 100 : 10;
+      resetAt = nextMonth();
+    }
+    if (credits < 1) { await tx.update(users).set({ aiCredits: credits, aiCreditsResetAt: resetAt }).where(eq(users.id, userId)); throw new Error(`AI_CREDITS_EXHAUSTED:${resetAt.toISOString()}`); }
+    credits -= 1;
+    await tx.update(users).set({ aiCredits: credits, aiCreditsResetAt: resetAt }).where(eq(users.id, userId));
+    return { creditsRemaining: credits, resetAt, monthlyAllowance: row.premium ? 100 : 10 };
+  });
+}
+export async function refundAiCredit(userId: number) { const db = await getDb(); if (!db) return; await db.update(users).set({ aiCredits: sql`${users.aiCredits} + 1` }).where(eq(users.id, userId)); }
 export async function savePaper(userId: number, input: { source: "arxiv" | "pubmed"; externalId: string; title: string; authors: string; abstract: string; year: number | null; url: string; pdfUrl: string | null }) {
   const db = await getDb(); if (!db) throw new Error("Database is not available");
   await db.insert(savedPapers).values({ ...input, userId }).onDuplicateKeyUpdate({ set: { title: input.title, authors: input.authors, abstract: input.abstract, year: input.year, url: input.url, pdfUrl: input.pdfUrl, updatedAt: new Date() } });

@@ -15,6 +15,8 @@ export const users = mysqlTable("users", {
   profileBio: text("profileBio"),
   notificationsEnabled: boolean("notificationsEnabled").default(true).notNull(),
   aiProcessingConsent: boolean("aiProcessingConsent").default(false).notNull(),
+  aiCredits: int("aiCredits").default(10).notNull(),
+  aiCreditsResetAt: timestamp("aiCreditsResetAt"),
   coins: int("coins").default(10).notNull(),
   premium: boolean("premium").default(false).notNull(),
   stripeCustomerId: varchar("stripeCustomerId", { length: 128 }),
