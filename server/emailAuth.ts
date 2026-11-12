@@ -88,7 +88,7 @@ export async function loginWithEmail(req: Request, res: Response, input: { email
   await db.touchEmailLogin(user.id);
   const sessionToken = await sdk.createSessionToken(user.openId, { name: user.name || user.email || "SKY student", expiresInMs: ONE_YEAR_MS });
   res.cookie(COOKIE_NAME, sessionToken, { ...getSessionCookieOptions(req), maxAge: ONE_YEAR_MS });
-  return { id: user.id, name: user.name, email: user.email, focus: user.focus, coins: user.coins, premium: user.premium };
+  return { id: user.id, name: user.name, email: user.email, focus: user.focus, coins: user.coins, aiCredits: user.aiCredits, premium: user.premium, planTier: user.planTier };
 }
 
 export async function verifyEmail(rawToken: string) {

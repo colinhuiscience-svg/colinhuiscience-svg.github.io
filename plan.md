@@ -20,7 +20,7 @@ Refresh the visual system with a generated, text-free sky-and-cloud background s
 
 Implement the approved first research desk slice: unified ArXiv/PubMed search, native in-app PDF reading, saved papers, quote annotations/highlights, side-by-side notes, and an in-context AI tutor/glossary. Keep the existing student research feed and Concierge intact.
 
-Implement Stripe in sandbox/test mode only. Keep the confirmed catalog: 10 coins $2, 30 coins $5, 75 coins $10, Buy me a coffee $3 one-time, and Premium $8/month with +10 monthly coins. Harden Checkout with server-side pricing, Stripe idempotency keys, signature-verified webhooks, event idempotency, Stripe-hosted receipts, subscription cancellation through the Stripe Billing Portal, transparent renewal/refund disclosures, and an admin-only payment-event view. Add draft legal pages and a launch checklist labeled for qualified-lawyer review.
+Implement Stripe in sandbox/test mode only. Keep the confirmed one-time catalog: 10 coins $2, 30 coins $5, and 75 coins $10. Replace the old Premium/coffee offers with three subscriptions: Wisp $3/month with 30 coins and no Concierge allowance, Nebula $8/month with 75 coins and 100 AI credits, and Supernova $18/month with 150 coins, 300 AI credits, profile decorations, founder DM requests, and beta access. Harden Checkout with server-side pricing, Stripe idempotency keys, signature-verified webhooks, event idempotency, Stripe-hosted receipts, subscription cancellation through the Stripe Billing Portal, transparent renewal/refund disclosures, and an admin-only payment-event view. Add draft legal pages and a launch checklist labeled for qualified-lawyer review.
 
 ## Architecture additions
 
@@ -40,6 +40,6 @@ Design movement: a quiet digital reading room with a pale atmospheric sky, dense
 
 ## AI-credit and support model
 
-The Concierge uses a separate AI-credit allowance, not publishing coins. Free accounts receive 10 successful Concierge or paper-tutor responses per monthly reset; Premium accounts receive 100. A credit is consumed only after consent is present and the provider returns successfully; provider failures refund the credit. Focus validation and community feedback moderation remain product-level operations rather than user Concierge conversations. The UI shows remaining credits and the Premium allowance.
+The Concierge uses a separate AI-credit allowance, not publishing coins. Wisp has no Concierge allowance; Nebula receives 100 successful Concierge or paper-tutor responses per monthly reset; Supernova receives 300. A credit is consumed only after consent is present and the provider returns successfully; provider failures refund the credit. Focus validation and community feedback moderation remain product-level operations rather than user Concierge conversations. The UI shows remaining credits and the active cloud tier.
 
-Support is handled as an external Buy Me a Coffee creator page. SKY will not call its plan “Buy Me a Coffee,” collect that donation through Stripe, or grant coins, AI credits, or Premium for the tip. The creator URL is a public runtime configuration value, and the button opens it in a new tab. The provider’s API is not needed for a simple donation link.
+SKY no longer presents a Buy Me a Coffee product or support link. All paid plans are SKY-owned cloud memberships with server-side Stripe pricing and verified webhook entitlements.

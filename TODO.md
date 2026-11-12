@@ -1,9 +1,18 @@
+# SKY Studio tiered membership pass
 
+## Cloud plans
+- [x] Replace Buy Me a Coffee and the old Premium offer with three SKY-owned monthly subscriptions: Wisp ($3), Nebula ($8), and Supernova ($18).
+- [x] Wisp grants 30 publishing coins per month, a cloud icon beside the username, a profile accent, and no AI Concierge allowance.
+- [x] Nebula grants 75 publishing coins per month, a higher-tier cloud marker, and 100 AI Concierge credits per month.
+- [x] Supernova grants 150 publishing coins per month, a premium cloud marker, 300 AI credits per month, profile decoration affordances, founder DM requests, and beta-feature access affordances.
+- [x] Keep one-time coin packs available at 10 coins/$2, 30 coins/$5, and 75 coins/$10.
 
-## AI Concierge credits and independent support
-- [x] Give Free accounts 10 successful Concierge/tutor responses per monthly reset and Premium accounts 100; keep this balance separate from publishing coins.
-- [x] Consume one AI credit only for a consented request that returns successfully; refund it on provider failure and show a clear exhausted state with the next reset date.
-- [x] Show remaining AI credits in the sidebar, Concierge view, profile, and Premium plan comparison.
-- [x] Replace the SKY-owned “Buy me a coffee” product with a separate Support SKY link that opens the configured creator’s Buy Me a Coffee page externally and grants no SKY entitlement.
+## Entitlements and payments
+- [x] Persist `planTier` on users and propagate it through email-login/session/profile payloads.
+- [x] Fulfill initial checkout and recurring invoice events with tier-specific coin and AI-credit allowances; reset cancelled subscriptions to the free state.
+- [x] Keep Stripe in sandbox mode, server-price products, idempotent Checkout, verified webhooks, Billing Portal cancellation, and no card data in SKY.
+- [x] Remove the old support route, support card, coffee product, and Premium-only copy from the user-facing plan experience.
 
-> Configuration still needed: set the public `BUY_ME_A_COFFEE_URL` runtime value to the project creator’s actual page; until then the UI safely shows “Creator link not configured.”
+## Remaining configuration
+- [ ] Configure Stripe test products/keys and webhook delivery in the deployment environment before accepting live sandbox purchases.
+- [ ] Replace the Supernova founder-DM affordance with the final inbox workflow when founder messaging requirements are defined.

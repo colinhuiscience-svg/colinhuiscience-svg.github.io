@@ -1,0 +1,1 @@
+ALTER TABLE `purchases` ADD `planTier` enum('free','wisp','nebula','supernova') DEFAULT 'free';

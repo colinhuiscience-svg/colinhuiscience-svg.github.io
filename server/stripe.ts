@@ -3,11 +3,12 @@ import type { Request, Response } from "express";
 import { clearPremiumBySubscription, fulfillPremiumRenewal, fulfillPurchase, recordStripeEvent } from "./db";
 
 export const PRODUCTS = {
-  coin10: { kind: "coin_pack" as const, coins: 10, amountCents: 200, name: "10 SKY coins" },
-  coin30: { kind: "coin_pack" as const, coins: 30, amountCents: 500, name: "30 SKY coins" },
-  coin75: { kind: "coin_pack" as const, coins: 75, amountCents: 1000, name: "75 SKY coins" },
-  coffee: { kind: "coffee" as const, coins: 0, amountCents: 300, name: "Buy SKY a coffee" },
-  premium: { kind: "premium" as const, coins: 10, amountCents: 800, name: "SKY Premium" },
+  coin10: { kind: "coin_pack" as const, coins: 10, aiCredits: 0, planTier: undefined, amountCents: 200, name: "10 SKY coins" },
+  coin30: { kind: "coin_pack" as const, coins: 30, aiCredits: 0, planTier: undefined, amountCents: 500, name: "30 SKY coins" },
+  coin75: { kind: "coin_pack" as const, coins: 75, aiCredits: 0, planTier: undefined, amountCents: 1000, name: "75 SKY coins" },
+  wisp: { kind: "premium" as const, planTier: "wisp" as const, coins: 30, aiCredits: 0, amountCents: 300, name: "SKY Wisp" },
+  nebula: { kind: "premium" as const, planTier: "nebula" as const, coins: 75, aiCredits: 100, amountCents: 800, name: "SKY Nebula" },
+  supernova: { kind: "premium" as const, planTier: "supernova" as const, coins: 150, aiCredits: 300, amountCents: 1800, name: "SKY Supernova" },
 };
 export type ProductId = keyof typeof PRODUCTS;
 
@@ -106,7 +107,7 @@ export async function handleStripeWebhook(req: Request, res: Response) {
     const productId = session.metadata?.product_id as ProductId;
     const userId = Number(session.metadata?.user_id);
     const product = PRODUCTS[productId];
-    if (product && userId) await fulfillPurchase(session.id, event.id, product.kind, userId, product.coins, session.subscription, session.customer);
+    if (product && userId) await fulfillPurchase(session.id, event.id, product.kind, userId, product.coins, session.subscription, session.customer, product.amountCents, product.planTier, product.aiCredits);
     else if (event.id) await recordStripeEvent(event.id, event.type);
   } else if (event.type === "invoice.paid") {
     const invoice = event.data.object;

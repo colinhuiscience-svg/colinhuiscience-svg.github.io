@@ -4,6 +4,12 @@ import { articles, coinTransactions, conciergeMessages, emailVerificationTokens,
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
+type PlanTier = "wisp" | "nebula" | "supernova";
+const PLAN_ALLOWANCES: Record<PlanTier, { monthlyCoins: number; aiCredits: number }> = {
+  wisp: { monthlyCoins: 30, aiCredits: 0 },
+  nebula: { monthlyCoins: 75, aiCredits: 100 },
+  supernova: { monthlyCoins: 150, aiCredits: 300 },
+};
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try { _db = drizzle(process.env.DATABASE_URL); } catch (error) { console.warn("[Database] Failed to connect:", error); _db = null; }
@@ -106,18 +112,20 @@ function nextMonth() { const date = new Date(); date.setMonth(date.getMonth() + 
 export async function consumeAiCredit(userId: number) {
   const db = await getDb(); if (!db) throw new Error("Database is not available");
   return db.transaction(async tx => {
-    const row = (await tx.select({ aiCredits: users.aiCredits, aiCreditsResetAt: users.aiCreditsResetAt, premium: users.premium }).from(users).where(eq(users.id, userId)).limit(1))[0];
+    const row = (await tx.select({ aiCredits: users.aiCredits, aiCreditsResetAt: users.aiCreditsResetAt, premium: users.premium, planTier: users.planTier }).from(users).where(eq(users.id, userId)).limit(1))[0];
     if (!row) throw new Error("USER_NOT_FOUND");
     let credits = row.aiCredits;
     let resetAt = row.aiCreditsResetAt;
     if (!resetAt || resetAt <= new Date()) {
-      credits = row.premium ? 100 : 10;
+      const tier = row.premium && row.planTier !== "free" ? row.planTier as PlanTier : null;
+      credits = tier && PLAN_ALLOWANCES[tier] ? PLAN_ALLOWANCES[tier].aiCredits : 0;
       resetAt = nextMonth();
     }
     if (credits < 1) { await tx.update(users).set({ aiCredits: credits, aiCreditsResetAt: resetAt }).where(eq(users.id, userId)); throw new Error(`AI_CREDITS_EXHAUSTED:${resetAt.toISOString()}`); }
     credits -= 1;
     await tx.update(users).set({ aiCredits: credits, aiCreditsResetAt: resetAt }).where(eq(users.id, userId));
-    return { creditsRemaining: credits, resetAt, monthlyAllowance: row.premium ? 100 : 10 };
+    const monthlyAllowance = row.premium && row.planTier !== "free" ? PLAN_ALLOWANCES[row.planTier as PlanTier]?.aiCredits ?? 0 : 0;
+    return { creditsRemaining: credits, resetAt, monthlyAllowance };
   });
 }
 export async function refundAiCredit(userId: number) { const db = await getDb(); if (!db) return; await db.update(users).set({ aiCredits: sql`${users.aiCredits} + 1` }).where(eq(users.id, userId)); }
@@ -135,21 +143,23 @@ export async function saveResearchNote(userId: number, paperId: number, content:
 export async function setAiProcessingConsent(userId: number, consent: boolean) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.update(users).set({ aiProcessingConsent: consent }).where(eq(users.id, userId)); return getUserById(userId); }
 export async function listTransactions(userId: number) { const db = await getDb(); if (!db) return []; return db.select().from(coinTransactions).where(eq(coinTransactions.userId, userId)).orderBy(desc(coinTransactions.createdAt)).limit(30); }
 export async function listPurchases(userId: number) { const db = await getDb(); if (!db) return []; return db.select().from(purchases).where(eq(purchases.userId, userId)).orderBy(desc(purchases.createdAt)); }
-export async function createPendingPurchase(userId: number, kind: "coin_pack" | "coffee" | "premium", amountCents: number, coinAmount: number, stripeSessionId: string, checkoutIdempotencyKey: string, stripeCheckoutUrl: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); const row = await db.insert(purchases).values({ userId, kind, amountCents, coinAmount, stripeSessionId, checkoutIdempotencyKey, stripeCheckoutUrl, status: "processing" }).onDuplicateKeyUpdate({ set: { stripeSessionId, stripeCheckoutUrl, updatedAt: new Date() } }); return Number(row[0].insertId); }
+export async function createPendingPurchase(userId: number, kind: "coin_pack" | "coffee" | "premium", amountCents: number, coinAmount: number, stripeSessionId: string, checkoutIdempotencyKey: string, stripeCheckoutUrl: string, planTier?: PlanTier) { const db = await getDb(); if (!db) throw new Error("Database is not available"); const row = await db.insert(purchases).values({ userId, kind, amountCents, coinAmount, planTier: planTier || "free", stripeSessionId, checkoutIdempotencyKey, stripeCheckoutUrl, status: "processing" }).onDuplicateKeyUpdate({ set: { stripeSessionId, stripeCheckoutUrl, updatedAt: new Date() } }); return Number(row[0].insertId); }
 export async function recordStripeEvent(eventId: string, type: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); try { await db.insert(stripeEvents).values({ id: eventId, type }); return true; } catch { return false; } }
 export async function listStripeEvents() { const db = await getDb(); if (!db) return []; return db.select({ id: stripeEvents.id, type: stripeEvents.type, createdAt: stripeEvents.createdAt }).from(stripeEvents).orderBy(desc(stripeEvents.createdAt)).limit(100); }
-export async function clearPremiumBySubscription(subscriptionId: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.update(users).set({ premium: false, stripeSubscriptionId: null }).where(eq(users.stripeSubscriptionId, subscriptionId)); await db.update(purchases).set({ status: "cancelled" }).where(eq(purchases.stripeSubscriptionId, subscriptionId)); }
+export async function clearPremiumBySubscription(subscriptionId: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.update(users).set({ premium: false, planTier: "free", stripeSubscriptionId: null, aiCredits: 0 }).where(eq(users.stripeSubscriptionId, subscriptionId)); await db.update(purchases).set({ status: "cancelled" }).where(eq(purchases.stripeSubscriptionId, subscriptionId)); }
 export async function fulfillPremiumRenewal(subscriptionId: string, eventId: string, customerId?: string) {
   const db = await getDb(); if (!db) throw new Error("Database is not available");
   return db.transaction(async tx => {
     try { await tx.insert(stripeEvents).values({ id: eventId, type: "invoice.paid" }); } catch { return; }
-    const user = (await tx.select({ id: users.id }).from(users).where(or(eq(users.stripeSubscriptionId, subscriptionId), customerId ? eq(users.stripeCustomerId, customerId) : eq(users.stripeSubscriptionId, subscriptionId))).limit(1))[0];
+    const user = (await tx.select({ id: users.id, planTier: users.planTier }).from(users).where(or(eq(users.stripeSubscriptionId, subscriptionId), customerId ? eq(users.stripeCustomerId, customerId) : eq(users.stripeSubscriptionId, subscriptionId))).limit(1))[0];
     if (!user) return;
-    await tx.update(users).set({ premium: true, stripeSubscriptionId: subscriptionId, stripeCustomerId: customerId || undefined, coins: sql`${users.coins} + 10` }).where(eq(users.id, user.id));
-    await tx.insert(coinTransactions).values({ userId: user.id, amount: 10, kind: "premium_renewal", description: "Premium monthly coins" });
+    const tier = (user.planTier === "wisp" || user.planTier === "nebula" || user.planTier === "supernova") ? user.planTier : "nebula";
+    const allowance = PLAN_ALLOWANCES[tier]; const resetAt = new Date(); resetAt.setMonth(resetAt.getMonth() + 1);
+    await tx.update(users).set({ premium: true, planTier: tier, stripeSubscriptionId: subscriptionId, stripeCustomerId: customerId || undefined, coins: sql`${users.coins} + ${allowance.monthlyCoins}`, aiCredits: allowance.aiCredits, aiCreditsResetAt: resetAt }).where(eq(users.id, user.id));
+    await tx.insert(coinTransactions).values({ userId: user.id, amount: allowance.monthlyCoins, kind: "premium_renewal", description: `${tier} monthly coins` });
   });
 }
-export async function fulfillPurchase(sessionId: string, eventId: string, type: "coin_pack" | "coffee" | "premium", userId: number, coins: number, subscriptionId?: string, customerId?: string) {
+export async function fulfillPurchase(sessionId: string, eventId: string, type: "coin_pack" | "coffee" | "premium", userId: number, coins: number, subscriptionId?: string, customerId?: string, amountCents = 0, planTier?: PlanTier, aiCredits = 0) {
   const db = await getDb(); if (!db) throw new Error("Database is not available");
   return db.transaction(async tx => {
     const alreadyHandled = (await tx.select({ id: stripeEvents.id }).from(stripeEvents).where(eq(stripeEvents.id, eventId)).limit(1))[0];
@@ -157,10 +167,10 @@ export async function fulfillPurchase(sessionId: string, eventId: string, type: 
     try { await tx.insert(stripeEvents).values({ id: eventId, type: "checkout.session.completed" }); } catch { return; }
     const purchase = (await tx.select().from(purchases).where(eq(purchases.stripeSessionId, sessionId)).limit(1))[0];
     if (purchase?.status === "succeeded") return;
-    if (purchase) await tx.update(purchases).set({ status: "succeeded", stripeSubscriptionId: subscriptionId || null }).where(eq(purchases.id, purchase.id));
-    else await tx.insert(purchases).values({ userId, kind: type, amountCents: type === "premium" ? 800 : type === "coffee" ? 300 : 0, coinAmount: coins, stripeSessionId: sessionId, stripeSubscriptionId: subscriptionId || null, status: "succeeded" });
+    if (purchase) await tx.update(purchases).set({ status: "succeeded", planTier: planTier || purchase.planTier || "free", stripeSubscriptionId: subscriptionId || null }).where(eq(purchases.id, purchase.id));
+    else await tx.insert(purchases).values({ userId, kind: type, planTier: planTier || "free", amountCents, coinAmount: coins, stripeSessionId: sessionId, stripeSubscriptionId: subscriptionId || null, status: "succeeded" });
     if (type === "coin_pack" && coins > 0) { await tx.update(users).set({ coins: sql`${users.coins} + ${coins}` }).where(eq(users.id, userId)); await tx.insert(coinTransactions).values({ userId, amount: coins, kind: "purchase", description: `Purchased ${coins} coins` }); }
-    if (type === "premium") { await tx.update(users).set({ premium: true, stripeSubscriptionId: subscriptionId || null, stripeCustomerId: customerId || null, coins: sql`${users.coins} + 10` }).where(eq(users.id, userId)); await tx.insert(coinTransactions).values({ userId, amount: 10, kind: "premium", description: "Premium monthly coins" }); }
+    if (type === "premium") { const tier = planTier || "nebula"; const allowance = PLAN_ALLOWANCES[tier]; const resetAt = new Date(); resetAt.setMonth(resetAt.getMonth() + 1); await tx.update(users).set({ premium: true, planTier: tier, stripeSubscriptionId: subscriptionId || null, stripeCustomerId: customerId || null, coins: sql`${users.coins} + ${allowance.monthlyCoins}`, aiCredits: aiCredits || allowance.aiCredits, aiCreditsResetAt: resetAt }).where(eq(users.id, userId)); await tx.insert(coinTransactions).values({ userId, amount: allowance.monthlyCoins, kind: "premium", description: `${tier} monthly coins` }); }
     else if (customerId) await tx.update(users).set({ stripeCustomerId: customerId }).where(eq(users.id, userId));
   });
 }
