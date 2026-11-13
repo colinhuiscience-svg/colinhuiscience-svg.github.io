@@ -1,7 +1,6 @@
 
 
-## Preview edit 997dde04
-- [x] Scope the Paper Desk into a three-column responsive layout so Discover/results, reader, and notes remain distinct.
-- [x] Keep the Discover/search-results header inside the results card with stable count alignment.
-- [x] Align the Search papers action in the search bar, preserve its disabled state, and stack it cleanly on mobile.
-- [x] Reload Preview and verify the updated stylesheet is served; typecheck, tests, build, and diff checks pass.
+## Shared clouds atmosphere and Supernova contrast
+- [x] Use one generated sky-with-clouds image across login, loading, authenticated pages, and draft legal pages, with readable translucent surfaces and overlays.
+- [x] Increase Supernova title, allowance, badge, and benefit contrast so the tier name is not camouflaged by its lavender background.
+- [x] Reload Preview and verify the cloud image is visible; health, typecheck, tests, build, and diff checks pass.

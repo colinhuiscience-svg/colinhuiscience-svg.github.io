@@ -458,3 +458,21 @@ button:disabled { cursor: not-allowed; opacity: .62; }
 .research-ai-note { margin: 0; }
 @media (max-width: 1120px) { .research-layout { grid-template-columns: minmax(220px, 255px) minmax(0, 1fr); } .research-notes { grid-column: 1 / -1; min-height: unset; } }
 @media (max-width: 720px) { .research-search-bar { grid-template-columns: auto minmax(0, 1fr); } .research-search-bar select, .research-search-bar > .sky-primary-btn { width: 100%; min-width: 0; } .research-search-bar select { grid-column: 1 / 2; } .research-search-bar > .sky-primary-btn { grid-column: 2 / 3; } .research-layout { grid-template-columns: 1fr; } .research-results, .research-reader, .research-notes { min-height: unset; } .research-reader-head { display: block; } .research-reader-actions { justify-content: flex-start; margin-top: 12px; } }
+
+
+/* Shared atmospheric background */
+:root { --sky-clouds: url('/manus-storage/async-images/M6vLFQiEu3WFGOIxxsQmJ7/image-1.webp'); }
+html { background: #cfe5ef var(--sky-clouds) center / cover fixed no-repeat; }
+body { background: linear-gradient(rgba(238,247,249,.24), rgba(238,247,249,.24)), var(--sky-clouds) center / cover fixed no-repeat; }
+.sky-loading-screen { background: linear-gradient(rgba(248,252,253,.58), rgba(248,252,253,.58)), var(--sky-clouds) center / cover fixed no-repeat; }
+.sky-loading-atmosphere { background: radial-gradient(circle at 50% 44%, rgba(255,255,255,.58), transparent 28%), linear-gradient(140deg, rgba(255,255,255,.46), rgba(238,247,250,.2)); }
+.sky-auth-prototype-shell { background: linear-gradient(rgba(7,16,23,.72), rgba(7,16,23,.72)), var(--sky-clouds) center / cover fixed no-repeat; }
+.sky-auth-ambient { background: radial-gradient(circle at 75% 18%, rgba(95,159,186,.2), transparent 26%), radial-gradient(circle at 15% 85%, rgba(201,154,61,.1), transparent 22%), linear-gradient(135deg, rgba(255,255,255,.04), transparent 42%); }
+
+/* Supernova identity contrast */
+.sky-plan.supernova-plan { color: #2f2554; border-color: rgba(100,77,169,.46); background: linear-gradient(155deg, rgba(255,255,255,.96) 0%, rgba(245,239,255,.98) 100%); }
+.sky-plan.supernova-plan .sky-eyebrow { color: #7055ad; }
+.sky-plan.supernova-plan .sky-plan-title-row h3, .sky-plan.supernova-plan .sky-price, .sky-plan.supernova-plan .sky-plan-allowance strong { color: #2e2354; text-shadow: 0 1px 0 rgba(255,255,255,.8); }
+.sky-plan.supernova-plan .sky-plan-cloud { display: inline-flex; align-items: center; padding: 5px 8px; border-radius: 999px; background: rgba(116,88,184,.12); color: #59408f; }
+.sky-plan.supernova-plan .sky-plan-allowance span, .sky-plan.supernova-plan .sky-benefits { color: #5b5174; }
+.sky-plan.supernova-plan .sky-plan-allowance { border-color: rgba(117,94,177,.24); }
