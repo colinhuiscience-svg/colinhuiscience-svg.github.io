@@ -476,3 +476,9 @@ body { background: linear-gradient(rgba(238,247,249,.24), rgba(238,247,249,.24))
 .sky-plan.supernova-plan .sky-plan-cloud { display: inline-flex; align-items: center; padding: 5px 8px; border-radius: 999px; background: rgba(116,88,184,.12); color: #59408f; }
 .sky-plan.supernova-plan .sky-plan-allowance span, .sky-plan.supernova-plan .sky-benefits { color: #5b5174; }
 .sky-plan.supernova-plan .sky-plan-allowance { border-color: rgba(117,94,177,.24); }
+
+
+/* Preview edit e96e6a86: keep Nebula pricing legible on its dark featured card */
+.nebula-plan > .sky-price { color: #f1f6f2; }
+.nebula-plan > .sky-price small { color: #a8b8ba; }
+.nebula-plan .sky-plan-allowance { border-color: rgba(185,217,232,.22); }
