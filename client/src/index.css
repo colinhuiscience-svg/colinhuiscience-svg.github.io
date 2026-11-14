@@ -482,3 +482,16 @@ body { background: linear-gradient(rgba(238,247,249,.24), rgba(238,247,249,.24))
 .nebula-plan > .sky-price { color: #f1f6f2; }
 .nebula-plan > .sky-price small { color: #a8b8ba; }
 .nebula-plan .sky-plan-allowance { border-color: rgba(185,217,232,.22); }
+
+
+/* Shared account runway metric: publishing coins plus remaining Concierge credits */
+.sky-balance-cluster { display: inline-flex; align-items: center; gap: 6px; }
+.sky-balance-cluster > span { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 7px 9px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.sky-balance-cluster .sky-mobile-balance { color: #8b671d; background: var(--gold-pale); }
+.sky-balance-cluster .sky-ai-top-balance { color: #2c6572; background: #e3f4f7; }
+@media (max-width: 520px) {
+  .sky-balance-cluster { gap: 4px; }
+  .sky-balance-cluster > span { padding: 6px 7px; font-size: 10px; }
+  .sky-balance-cluster > span svg { width: 11px; height: 11px; }
+  .sky-top-actions { gap: 6px; }
+}
