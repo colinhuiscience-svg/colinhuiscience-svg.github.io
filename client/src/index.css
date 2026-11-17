@@ -532,3 +532,9 @@ body { background: linear-gradient(rgba(238,247,249,.24), rgba(238,247,249,.24))
 .sky-guide-card .sky-modal-actions { margin-top: 22px; }
 @media (max-width: 760px) { .sky-team-layout { grid-template-columns: 1fr; } .sky-request-row, .sky-team-composer { align-items: stretch; flex-direction: column; } .sky-request-actions { width: 100%; } .sky-request-actions button, .sky-team-composer button { flex: 1; justify-content: center; } .sky-partnership-limit { font-size: 11px; } .sky-guide-card { padding: 24px; } }
 @media (prefers-reduced-motion: reduce) { .sky-loading-logo { animation: none; opacity: 1; transform: none; } }
+
+
+/* Full interface tour */
+.sky-guide-label { margin-top: 23px; color: var(--sky-deep); font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+.sky-guide-nav { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 520px) { .sky-guide-card .sky-modal-actions { align-items: stretch; flex-direction: column; } .sky-guide-nav { justify-content: space-between; } }
