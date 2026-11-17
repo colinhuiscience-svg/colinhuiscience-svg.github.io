@@ -86,6 +86,48 @@ export const conciergeMessages = mysqlTable("conciergeMessages", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => ({ userIdx: index("concierge_messages_user_idx").on(table.userId, table.createdAt) }));
 
+export const partnershipRequests = mysqlTable("partnershipRequests", {
+  id: int("id").autoincrement().primaryKey(),
+  requesterId: int("requesterId").notNull().references(() => users.id),
+  recipientId: int("recipientId").notNull().references(() => users.id),
+  articleId: int("articleId").references(() => articles.id),
+  status: mysqlEnum("status", ["pending", "accepted", "rejected"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({ recipientIdx: index("partnership_requests_recipient_idx").on(table.recipientId, table.status), requesterIdx: index("partnership_requests_requester_idx").on(table.requesterId, table.status) }));
+
+export const partnerships = mysqlTable("partnerships", {
+  id: int("id").autoincrement().primaryKey(),
+  userAId: int("userAId").notNull().references(() => users.id),
+  userBId: int("userBId").notNull().references(() => users.id),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({ userAIdx: index("partnerships_user_a_idx").on(table.userAId), userBIdx: index("partnerships_user_b_idx").on(table.userBId) }));
+
+export const teams = mysqlTable("teams", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 160 }).notNull(),
+  partnershipId: int("partnershipId").notNull().references(() => partnerships.id),
+  createdById: int("createdById").notNull().references(() => users.id),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({ partnershipIdx: uniqueIndex("teams_partnership_idx").on(table.partnershipId), creatorIdx: index("teams_creator_idx").on(table.createdById) }));
+
+export const teamMembers = mysqlTable("teamMembers", {
+  id: int("id").autoincrement().primaryKey(),
+  teamId: int("teamId").notNull().references(() => teams.id),
+  userId: int("userId").notNull().references(() => users.id),
+  role: mysqlEnum("role", ["owner", "member"]).default("member").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({ teamUserIdx: uniqueIndex("team_members_team_user_idx").on(table.teamId, table.userId), userIdx: index("team_members_user_idx").on(table.userId) }));
+
+export const teamConciergeMessages = mysqlTable("teamConciergeMessages", {
+  id: int("id").autoincrement().primaryKey(),
+  teamId: int("teamId").notNull().references(() => teams.id),
+  userId: int("userId").notNull().references(() => users.id),
+  role: mysqlEnum("role", ["user", "assistant"]).notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({ teamIdx: index("team_concierge_messages_team_idx").on(table.teamId, table.createdAt) }));
+
 export const savedPapers = mysqlTable("savedPapers", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull().references(() => users.id),
@@ -147,6 +189,11 @@ export type Article = typeof articles.$inferSelect;
 export type Feedback = typeof feedback.$inferSelect;
 export type CoinTransaction = typeof coinTransactions.$inferSelect;
 export type ConciergeMessage = typeof conciergeMessages.$inferSelect;
+export type PartnershipRequest = typeof partnershipRequests.$inferSelect;
+export type Partnership = typeof partnerships.$inferSelect;
+export type Team = typeof teams.$inferSelect;
+export type TeamMember = typeof teamMembers.$inferSelect;
+export type TeamConciergeMessage = typeof teamConciergeMessages.$inferSelect;
 export type SavedPaper = typeof savedPapers.$inferSelect;
 export type PaperAnnotation = typeof paperAnnotations.$inferSelect;
 export type ResearchNote = typeof researchNotes.$inferSelect;

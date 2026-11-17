@@ -495,3 +495,40 @@ body { background: linear-gradient(rgba(238,247,249,.24), rgba(238,247,249,.24))
   .sky-balance-cluster > span svg { width: 11px; height: 11px; }
   .sky-top-actions { gap: 6px; }
 }
+
+
+/* Partnerships, teams, first-run orientation, and supplied mark */
+.sky-logo-image { object-fit: cover; object-position: center; border-radius: 10px; background: #cfe6ef; box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+.sky-loading-logo { position: absolute; z-index: 3; top: 18px; width: 128px; height: 119px; object-fit: cover; object-position: center; border-radius: 18px; filter: drop-shadow(0 12px 16px rgba(39, 92, 111, .18)); animation: sky-loading-logo-settle 1000ms cubic-bezier(.16,1,.3,1) 180ms both; }
+.sky-loading-stage .sky-loading-word { z-index: 1; }
+.sky-loading-stage .sky-loading-cloud { z-index: 4; opacity: .12; }
+@keyframes sky-loading-logo-settle { 0% { opacity: 0; transform: translateY(-12px) scale(.94); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+.sky-partner-button { width: 100%; margin-top: 16px; justify-content: center; }
+.sky-partnership-limit { display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.74); color: var(--ink-soft); font-size: 12px; font-weight: 700; }
+.sky-request-card { margin-bottom: 15px; }
+.sky-request-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.sky-request-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.sky-team-layout { display: grid; grid-template-columns: minmax(220px, .72fr) minmax(0, 1.35fr); gap: 15px; align-items: start; }
+.sky-team-list { display: grid; gap: 7px; }
+.sky-team-item { display: flex; align-items: center; gap: 11px; width: 100%; padding: 12px; border: 1px solid transparent; border-radius: 13px; background: transparent; color: var(--ink); text-align: left; }
+.sky-team-item:hover, .sky-team-item.active { border-color: var(--line-strong); background: rgba(185,217,232,.25); }
+.sky-team-item strong, .sky-team-item small { display: block; }
+.sky-team-item small { margin-top: 3px; color: var(--ink-soft); font-size: 11px; }
+.sky-team-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--mint); color: var(--mint-deep); }
+.sky-team-room { min-height: 420px; }
+.sky-team-thread { min-height: 250px; max-height: 440px; overflow: auto; }
+.sky-team-composer { display: flex; align-items: flex-end; gap: 9px; margin-top: 15px; }
+.sky-team-composer .sky-textarea { min-height: 72px; }
+.sky-team-empty { min-height: 300px; display: grid; place-items: center; align-content: center; text-align: center; color: var(--ink-soft); }
+.sky-guide-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: rgba(16,24,32,.58); backdrop-filter: blur(8px); }
+.sky-guide-card { position: relative; width: min(520px, 100%); padding: 30px; border: 1px solid rgba(255,255,255,.45); border-radius: 22px; background: rgba(255,255,255,.96); box-shadow: 0 30px 90px rgba(16,24,32,.24); }
+.sky-guide-card h2 { max-width: 390px; margin: 17px 0 8px; font-family: "Source Serif 4", Georgia, serif; font-size: clamp(28px, 4vw, 42px); line-height: 1.02; }
+.sky-guide-card p { max-width: 430px; color: var(--ink-soft); line-height: 1.65; }
+.sky-guide-progress { display: flex; gap: 6px; margin-top: 18px; }
+.sky-guide-progress span { width: 36px; height: 5px; border-radius: 999px; background: var(--line); }
+.sky-guide-progress span.active { background: var(--sky-deep); }
+.sky-guide-step { display: flex; align-items: baseline; gap: 5px; margin-top: 24px; color: var(--ink-soft); }
+.sky-guide-step strong { color: var(--ink); font-size: 24px; }
+.sky-guide-card .sky-modal-actions { margin-top: 22px; }
+@media (max-width: 760px) { .sky-team-layout { grid-template-columns: 1fr; } .sky-request-row, .sky-team-composer { align-items: stretch; flex-direction: column; } .sky-request-actions { width: 100%; } .sky-request-actions button, .sky-team-composer button { flex: 1; justify-content: center; } .sky-partnership-limit { font-size: 11px; } .sky-guide-card { padding: 24px; } }
+@media (prefers-reduced-motion: reduce) { .sky-loading-logo { animation: none; opacity: 1; transform: none; } }

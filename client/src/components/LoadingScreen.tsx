@@ -10,6 +10,7 @@ export default function LoadingScreen({ onComplete }: { onComplete: () => void }
   return <main className={`sky-loading-screen ${finishing ? "is-finishing" : ""}`} aria-label="Loading SKY Studio" aria-busy="true">
     <div className="sky-loading-atmosphere" aria-hidden="true" />
     <div className="sky-loading-stage" aria-hidden="true">
+      <img className="sky-loading-logo" src="/sky-butler-logo.png" alt="" />
       <div className="sky-loading-word">SKY</div>
       <div className="sky-loading-cloud"><span /><i /><b /></div>
       <div className="sky-loading-light" />

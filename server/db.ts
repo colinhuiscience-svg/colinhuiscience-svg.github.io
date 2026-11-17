@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, isNull, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { articles, coinTransactions, conciergeMessages, emailVerificationTokens, feedback, InsertUser, paperAnnotations, purchases, researchNotes, savedPapers, stripeEvents, users } from "../drizzle/schema";
+import { articles, coinTransactions, conciergeMessages, emailVerificationTokens, feedback, InsertUser, paperAnnotations, partnershipRequests, partnerships, purchases, researchNotes, savedPapers, stripeEvents, teamConciergeMessages, teamMembers, teams, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -175,3 +175,56 @@ export async function fulfillPurchase(sessionId: string, eventId: string, type: 
   });
 }
 export async function updateProfile(userId: number, input: { name?: string; profileBio?: string; notificationsEnabled?: boolean; aiProcessingConsent?: boolean; focus?: string; focusValidated?: boolean; focusValidationNote?: string }) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.update(users).set(input).where(eq(users.id, userId)); return getUserById(userId); }
+
+const PARTNERSHIP_LIMITS = { free: 3, wisp: 10, nebula: 20, supernova: Infinity } as const;
+export function partnershipLimit(planTier?: string | null) { return PARTNERSHIP_LIMITS[(planTier || "free") as keyof typeof PARTNERSHIP_LIMITS] ?? 3; }
+export async function partnershipUsage(userId: number) {
+  const db = await getDb(); if (!db) throw new Error("Database is not available");
+  const [active, pendingSent, pendingReceived] = await Promise.all([
+    db.select({ id: partnerships.id }).from(partnerships).where(or(eq(partnerships.userAId, userId), eq(partnerships.userBId, userId))),
+    db.select({ id: partnershipRequests.id }).from(partnershipRequests).where(and(eq(partnershipRequests.requesterId, userId), eq(partnershipRequests.status, "pending"))),
+    db.select({ id: partnershipRequests.id }).from(partnershipRequests).where(and(eq(partnershipRequests.recipientId, userId), eq(partnershipRequests.status, "pending"))),
+  ]);
+  return { active: active.length, pending: pendingSent.length + pendingReceived.length };
+}
+export async function requestPartnership(requesterId: number, recipientId: number, articleId?: number) {
+  const db = await getDb(); if (!db) throw new Error("Database is not available");
+  if (requesterId === recipientId) throw new Error("PARTNERSHIP_SELF_REQUEST");
+  const requester = await getUserById(requesterId); if (!requester) throw new Error("USER_NOT_FOUND");
+  const usage = await partnershipUsage(requesterId); if (usage.active + usage.pending >= partnershipLimit(requester.planTier)) throw new Error("PARTNERSHIP_LIMIT_REACHED");
+  const existing = (await db.select({ id: partnerships.id }).from(partnerships).where(or(and(eq(partnerships.userAId, requesterId), eq(partnerships.userBId, recipientId)), and(eq(partnerships.userAId, recipientId), eq(partnerships.userBId, requesterId)))).limit(1))[0];
+  if (existing) throw new Error("PARTNERSHIP_EXISTS");
+  const pending = (await db.select({ id: partnershipRequests.id }).from(partnershipRequests).where(and(eq(partnershipRequests.requesterId, requesterId), eq(partnershipRequests.recipientId, recipientId), eq(partnershipRequests.status, "pending"))).limit(1))[0];
+  if (pending) throw new Error("PARTNERSHIP_REQUEST_EXISTS");
+  const result = await db.insert(partnershipRequests).values({ requesterId, recipientId, articleId: articleId || null });
+  return { id: Number(result[0].insertId) };
+}
+export async function listPartnershipRequests(userId: number) {
+  const db = await getDb(); if (!db) return [];
+  const received = await db.select({ request: partnershipRequests, requester: users }).from(partnershipRequests).innerJoin(users, eq(partnershipRequests.requesterId, users.id)).where(and(eq(partnershipRequests.recipientId, userId), eq(partnershipRequests.status, "pending"))).orderBy(desc(partnershipRequests.createdAt));
+  return received.map(row => ({ ...row.request, requesterName: row.requester.name || "SKY student" }));
+}
+export async function acceptPartnership(userId: number, requestId: number) {
+  const db = await getDb(); if (!db) throw new Error("Database is not available");
+  const recipient = await getUserById(userId);
+  const recipientUsage = await partnershipUsage(userId);
+  if (recipientUsage.active >= partnershipLimit(recipient?.planTier)) throw new Error("PARTNERSHIP_LIMIT_REACHED");
+  return db.transaction(async tx => {
+    const request = (await tx.select().from(partnershipRequests).where(and(eq(partnershipRequests.id, requestId), eq(partnershipRequests.recipientId, userId), eq(partnershipRequests.status, "pending"))).limit(1))[0];
+    if (!request) throw new Error("PARTNERSHIP_REQUEST_NOT_FOUND");
+    const partnershipResult = await tx.insert(partnerships).values({ userAId: request.requesterId, userBId: request.recipientId });
+    const partnershipId = Number(partnershipResult[0].insertId);
+    const requester = (await tx.select({ name: users.name }).from(users).where(eq(users.id, request.requesterId)).limit(1))[0];
+    const recipient = (await tx.select({ name: users.name }).from(users).where(eq(users.id, request.recipientId)).limit(1))[0];
+    const teamResult = await tx.insert(teams).values({ partnershipId, createdById: userId, name: `${requester?.name || "Researcher"} + ${recipient?.name || "Researcher"}` });
+    const teamId = Number(teamResult[0].insertId);
+    await tx.insert(teamMembers).values([{ teamId, userId: request.requesterId, role: "member" }, { teamId, userId: request.recipientId, role: "owner" }]);
+    await tx.update(partnershipRequests).set({ status: "accepted", updatedAt: new Date() }).where(eq(partnershipRequests.id, requestId));
+    return { teamId, partnershipId };
+  });
+}
+export async function rejectPartnership(userId: number, requestId: number) { const db = await getDb(); if (!db) throw new Error("Database is not available"); const result = await db.update(partnershipRequests).set({ status: "rejected", updatedAt: new Date() }).where(and(eq(partnershipRequests.id, requestId), eq(partnershipRequests.recipientId, userId), eq(partnershipRequests.status, "pending"))); return { changed: Number(result[0].affectedRows || 0) > 0 }; }
+export async function listTeams(userId: number) { const db = await getDb(); if (!db) return []; const rows = await db.select({ team: teams }).from(teamMembers).innerJoin(teams, eq(teamMembers.teamId, teams.id)).where(eq(teamMembers.userId, userId)).orderBy(desc(teams.createdAt)); return rows.map(row => row.team); }
+export async function isTeamMember(userId: number, teamId: number) { const db = await getDb(); if (!db) return false; return Boolean((await db.select({ id: teamMembers.id }).from(teamMembers).where(and(eq(teamMembers.teamId, teamId), eq(teamMembers.userId, userId))).limit(1))[0]); }
+export async function listTeamMessages(teamId: number) { const db = await getDb(); if (!db) return []; return db.select({ message: teamConciergeMessages, user: users }).from(teamConciergeMessages).innerJoin(users, eq(teamConciergeMessages.userId, users.id)).where(eq(teamConciergeMessages.teamId, teamId)).orderBy(teamConciergeMessages.createdAt); }
+export async function addTeamConciergeTurn(teamId: number, userId: number, userText: string, assistantText: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.insert(teamConciergeMessages).values([{ teamId, userId, role: "user", content: userText }, { teamId, userId, role: "assistant", content: assistantText }]); }

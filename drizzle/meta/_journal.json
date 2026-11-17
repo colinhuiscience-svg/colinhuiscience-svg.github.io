@@ -57,6 +57,13 @@
       "when": 1794477406879,
       "tag": "0007_daffy_firebird",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1794729996532,
+      "tag": "0008_equal_ted_forrester",
+      "breakpoints": true
     }
   ]
 }
