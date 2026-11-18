@@ -1,7 +1,8 @@
 
-## Research-informed Reel v2
-- [x] Apply the video research takeaways: immediate pain-point hook, a new visual/narrative beat about every three seconds, one end CTA, and concise high-contrast copy.
-- [x] Keep critical text and the progress indicator out of Instagram’s bottom UI zone; use safe margins and no source-image copy beneath overlays.
-- [x] Replace text-heavy frames with reusable visual assets, image-led panels, illustrated research cards, people/collaboration nodes, and the supplied logo.
-- [x] Render a new 15-second 720×1260 H.264/AAC Reel without additional generative-video credits.
-- [x] Direct frame-sheet QA confirms no embedded headline collisions or clipped text remain.
+## Qwen guide-only Concierge
+- [x] Add an `AI_PROVIDER=ollama` mode using Qwen3 4B through Ollama’s OpenAI-compatible chat endpoint.
+- [x] Add a SKY-specific `sky-qwen-guide` Modelfile that forbids unsolicited idea generation and full essay writing.
+- [x] Tighten Concierge prompts to guide from the user’s own idea, ask clarifying questions, identify assumptions, and suggest tests/methods.
+- [x] Use the same Qwen provider for structured focus confirmation without brainstorming or expanding the focus.
+- [x] Keep Preview’s existing provider mode unchanged and make Ollama production mode bypass Hugging Face and Manus fallbacks.
+- [ ] Collect and review a consented dataset before adding a real LoRA/QLoRA weight fine-tune; the current Modelfile is behavior tuning, not a claimed fine-tune.

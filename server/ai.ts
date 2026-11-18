@@ -4,6 +4,9 @@ type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 const HF_MODEL = process.env.HF_MODEL || "google/gemma-3-4b-it";
 const HF_URL = process.env.HF_INFERENCE_URL || "https://router.huggingface.co/v1/chat/completions";
 const BUILT_IN_MODEL = process.env.MANUS_CONCIERGE_MODEL || "gemini-3.8-flash";
+const AI_PROVIDER = process.env.AI_PROVIDER || "hybrid";
+const OLLAMA_URL = process.env.OLLAMA_BASE_URL || "http://ollama:11434/v1/chat/completions";
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "sky-qwen-guide";
 
 async function callHuggingFace(messages: ChatMessage[], maxTokens = 220) {
   const token = process.env.HF_TOKEN;
@@ -13,7 +16,12 @@ async function callHuggingFace(messages: ChatMessage[], maxTokens = 220) {
   if (!response.ok) throw new Error(`Hugging Face request failed: ${response.status} ${await response.text()}`);
   return readCompletion(await response.json());
 }
-function readCompletion(payload: any) { const content = payload?.choices?.[0]?.message?.content; if (typeof content !== "string" || !content.trim()) throw new Error("Hugging Face returned no completion"); return content.trim(); }
+async function callOllama(messages: ChatMessage[], maxTokens: number) {
+  const response = await fetch(OLLAMA_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: OLLAMA_MODEL, messages, max_tokens: maxTokens, temperature: 0.2, stream: false }) });
+  if (!response.ok) throw new Error(`Ollama request failed: ${response.status} ${await response.text()}`);
+  return readCompletion(await response.json());
+}
+function readCompletion(payload: any) { const content = payload?.choices?.[0]?.message?.content; if (typeof content !== "string" || !content.trim()) throw new Error("LLM provider returned no completion"); return content.trim(); }
 async function callBuiltIn(messages: ChatMessage[], maxTokens: number) {
   const response = await invokeLLM({ model: BUILT_IN_MODEL, messages, maxTokens });
   const content = response?.choices?.[0]?.message?.content;
@@ -22,11 +30,12 @@ async function callBuiltIn(messages: ChatMessage[], maxTokens: number) {
   return text.trim();
 }
 async function callModel(messages: ChatMessage[], maxTokens = 220) {
+  if (AI_PROVIDER === "ollama") return callOllama(messages, maxTokens);
   try {
     return await callHuggingFace(messages, maxTokens);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    if (!message.includes("402")) throw error;
+    if (AI_PROVIDER !== "hybrid" || !message.includes("402")) throw error;
     console.warn("Hugging Face inference credits unavailable; using the managed Concierge fallback.");
     return callBuiltIn(messages, maxTokens);
   }
@@ -34,7 +43,7 @@ async function callModel(messages: ChatMessage[], maxTokens = 220) {
 function parseJson<T>(text: string): T { const cleaned = text.replace(/```json|```/g, "").trim(); const start = cleaned.indexOf("{"); const end = cleaned.lastIndexOf("}"); if (start < 0 || end <= start) throw new Error("AI response was not JSON"); return JSON.parse(cleaned.slice(start, end + 1)) as T; }
 
 export async function evaluateFocus(focus: string) {
-  const raw = await callModel([{ role: "system", content: "You validate research focus labels for a student research community. A legitimate focus is a real academic, scientific, technical, social-science, humanities, design, or interdisciplinary area that could support a research question. Reject spam, jokes, insults, random characters, advertising, or meaningless strings. Return only compact JSON with no explanation outside the object." }, { role: "user", content: `Evaluate this proposed focus: ${focus}\nReturn exactly {"valid":true|false,"normalizedFocus":"...","reason":"one short sentence"}.` }], 600);
+  const raw = await callModel([{ role: "system", content: "You are SKY's focus-confirmation validator. Decide only whether the user's proposed focus is a legitimate research area. Do not brainstorm, expand, recommend a topic, or write an essay. Accept real academic, scientific, technical, social-science, humanities, design, or interdisciplinary areas. Reject spam, jokes, insults, random characters, advertising, and meaningless strings. Return only compact JSON with no explanation outside the object." }, { role: "user", content: `Evaluate this proposed focus: ${focus}\nReturn exactly {"valid":true|false,"normalizedFocus":"...","reason":"one short sentence"}.` }], 600);
   const result = parseJson<{ valid?: boolean; normalizedFocus?: string; reason?: string }>(raw);
   return { valid: result.valid === true && Boolean(result.normalizedFocus?.trim()), normalizedFocus: (result.normalizedFocus || focus).trim().slice(0, 160), reason: (result.reason || "Focus reviewed by the open-source Concierge.").slice(0, 500) };
 }
@@ -46,5 +55,5 @@ export async function reviewFeedback(article: { title: string; abstract: string;
 }
 
 export async function conciergeReply(history: Array<{ role: "user" | "assistant"; content: string }>, prompt: string) {
-  return callModel([{ role: "system", content: "You are SKY Concierge, a calm research coach for self-directed high-school and early-university students. Help develop ideas, clarify methods, and draft constructive peer feedback. Respond directly to the user's latest message, use the recent conversation for context, and do not repeat generic advice when the user provides a specific idea. Do not pretend to be a credentialed expert, do not fabricate sources, and do not publish on the user's behalf. Give specific next steps in plain language. Finish every response completely; do not stop mid-sentence." }, ...history.slice(-8), { role: "user", content: prompt }], 900);
+  return callModel([{ role: "system", content: "You are SKY Concierge, a guide-only research coach for self-directed high-school and early-university students. Never invent research ideas for the user, never turn a vague prompt into a new topic on your own, and never write a full essay, paper, literature review, or submission-ready section. Use the user's own idea as the starting point. Ask one or two clarifying questions, identify assumptions, suggest a method or next test, and offer outlines or sentence starters only when requested. You may explain concepts briefly, but keep the user doing the thinking and writing. Do not pretend to be a credentialed expert, do not fabricate sources, and do not publish on the user's behalf. Respond directly to the latest message and finish every response completely." }, ...history.slice(-8), { role: "user", content: prompt }], 900);
 }

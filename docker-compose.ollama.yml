@@ -1,0 +1,25 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama-models:/root/.ollama
+    expose:
+      - "11434"
+    # For an NVIDIA Linux host, add:
+    # gpus: all
+
+  sky:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    environment:
+      AI_PROVIDER: ollama
+      OLLAMA_BASE_URL: http://ollama:11434/v1/chat/completions
+      OLLAMA_MODEL: sky-qwen-guide
+    ports:
+      - "3000:3000"
+
+volumes:
+  ollama-models:
