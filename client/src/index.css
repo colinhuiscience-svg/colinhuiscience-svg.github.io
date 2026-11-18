@@ -315,21 +315,10 @@ button:disabled { cursor: not-allowed; opacity: .62; }
 .sky-loading-screen { min-height: 100svh; position: relative; overflow: hidden; display: grid; place-items: center; background: #fff; color: #101820; isolation: isolate; }
 .sky-loading-atmosphere { position: absolute; inset: 0; background: radial-gradient(circle at 50% 44%, rgba(185,225,239,.34), transparent 25%), linear-gradient(140deg, #fff 0%, #fbfcfb 52%, #eef7fa 100%); z-index: -1; }
 .sky-loading-stage { width: 180px; height: 156px; position: relative; display: grid; place-items: center; perspective: 700px; }
-.sky-loading-word { position: absolute; z-index: 1; top: 63px; color: #101820; font-family: "Space Grotesk", sans-serif; font-size: 45px; font-weight: 700; letter-spacing: -.12em; opacity: 0; transform: translateY(-22px) rotateX(12deg); transform-origin: 50% 0; animation: sky-word-descend 820ms cubic-bezier(.16,1,.3,1) 420ms forwards; text-shadow: 0 8px 24px rgba(16,24,32,.12); }
-.sky-loading-cloud { width: 82px; height: 38px; position: absolute; z-index: 2; top: 44px; filter: drop-shadow(0 13px 13px rgba(60,104,120,.18)); animation: sky-cloud-breathe 1250ms cubic-bezier(.22,1,.36,1) 120ms both; }
-.sky-loading-cloud::before { content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; height: 21px; border-radius: 999px; background: linear-gradient(180deg, #d7f0f7, #a9d7e8); }
-.sky-loading-cloud span, .sky-loading-cloud i, .sky-loading-cloud b { position: absolute; display: block; border-radius: 50%; background: linear-gradient(180deg, #e6f7fb, #b7deeb); }
-.sky-loading-cloud span { width: 35px; height: 35px; left: 15px; bottom: 7px; }
-.sky-loading-cloud i { width: 28px; height: 28px; left: 38px; bottom: 10px; }
-.sky-loading-cloud b { width: 19px; height: 19px; left: 54px; bottom: 8px; }
-.sky-loading-light { position: absolute; width: 122px; height: 122px; top: 7px; border-radius: 50%; border: 1px solid rgba(137,196,215,.25); box-shadow: 0 0 0 16px rgba(137,196,215,.05), 0 0 0 34px rgba(137,196,215,.025); animation: sky-light-pulse 1600ms ease-out infinite; }
 .sky-loading-status { position: absolute; bottom: 44px; display: flex; align-items: center; gap: 8px; color: #809399; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
 .sky-loading-shimmer { width: 7px; height: 7px; border-radius: 50%; background: #7eb6c9; animation: sky-status-pulse 800ms ease-in-out infinite alternate; }
 .sky-loading-screen.is-finishing .sky-loading-stage { animation: sky-stage-exit 360ms cubic-bezier(.4,0,1,1) forwards; }
 .sky-loading-screen.is-finishing .sky-loading-status { opacity: 0; transition: opacity 220ms ease-out; }
-@keyframes sky-word-descend { 0% { opacity: 0; transform: translateY(-22px) rotateX(12deg); } 70% { opacity: 1; transform: translateY(28px) rotateX(0); } 100% { opacity: 1; transform: translateY(24px) rotateX(0); } }
-@keyframes sky-cloud-breathe { 0% { opacity: 0; transform: translateY(7px) scale(.96); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
-@keyframes sky-light-pulse { 0%, 100% { opacity: .45; transform: scale(.95); } 50% { opacity: .9; transform: scale(1.03); } }
 @keyframes sky-status-pulse { from { opacity: .35; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
 @keyframes sky-stage-exit { to { opacity: 0; transform: translateY(-8px) scale(.98); } }
 .sky-auth-prototype-shell { background: #0b1218; color: #f1f6f5; overflow: hidden; position: relative; }
@@ -368,7 +357,7 @@ button:disabled { cursor: not-allowed; opacity: .62; }
 .sky-spin { animation: sky-spin 800ms linear infinite; }
 @keyframes sky-spin { to { transform: rotate(360deg); } }
 @media (max-width: 520px) { .sky-login-card { padding: 25px 20px; } .sky-floating-concierge { right: 15px; bottom: 15px; } .sky-concierge-panel { right: 15px; bottom: 70px; } }
-@media (prefers-reduced-motion: reduce) { .sky-loading-word, .sky-loading-cloud, .sky-loading-light, .sky-loading-shimmer, .sky-spin { animation: none !important; } .sky-loading-word { opacity: 1; transform: translateY(24px); } .sky-loading-cloud, .sky-loading-light { opacity: 1; transform: none; } .sky-loading-screen.is-finishing .sky-loading-stage { animation: none; opacity: 1; } .sky-floating-concierge:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sky-loading-shimmer, .sky-spin { animation: none !important; } .sky-loading-screen.is-finishing .sky-loading-stage { animation: none; opacity: 1; } .sky-floating-concierge:hover { transform: none; } }
 
 
 .ai-credit-line { display: flex; align-items: center; gap: 4px; margin-top: 5px; color: #b6dfe8; }
@@ -500,8 +489,6 @@ body { background: linear-gradient(rgba(238,247,249,.24), rgba(238,247,249,.24))
 /* Partnerships, teams, first-run orientation, and supplied mark */
 .sky-logo-image { object-fit: cover; object-position: center; border-radius: 10px; background: #cfe6ef; box-shadow: 0 6px 16px rgba(0,0,0,.18); }
 .sky-loading-logo { position: absolute; z-index: 3; top: 18px; width: 128px; height: 119px; object-fit: cover; object-position: center; border-radius: 18px; filter: drop-shadow(0 12px 16px rgba(39, 92, 111, .18)); animation: sky-loading-logo-settle 1000ms cubic-bezier(.16,1,.3,1) 180ms both; }
-.sky-loading-stage .sky-loading-word { z-index: 1; }
-.sky-loading-stage .sky-loading-cloud { z-index: 4; opacity: .12; }
 @keyframes sky-loading-logo-settle { 0% { opacity: 0; transform: translateY(-12px) scale(.94); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
 .sky-partner-button { width: 100%; margin-top: 16px; justify-content: center; }
 .sky-partnership-limit { display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.74); color: var(--ink-soft); font-size: 12px; font-weight: 700; }
