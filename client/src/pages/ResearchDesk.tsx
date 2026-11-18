@@ -1,6 +1,7 @@
 import { BookOpen, ExternalLink, FileText, Highlighter, NotebookPen, Save, Search, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { formatAiError } from "@/lib/aiErrors";
 
 type Paper = { id?: number; source: "arxiv" | "pubmed"; externalId: string; title: string; authors: string; abstract: string | null; year: number | null; url: string; pdfUrl: string | null };
 
@@ -26,7 +27,7 @@ export default function ResearchDesk({ user, showToast }: Props) {
   const savedNote = trpc.research.note.useQuery({ paperId: active?.id || 0 }, { enabled: Boolean(active?.id) });
   const saveAnnotation = trpc.research.annotate.useMutation({ onSuccess: () => { setQuote(""); setAnnotationNote(""); annotations.refetch(); showToast("Annotation saved"); }, onError: error => showToast(error.message) });
   const saveNote = trpc.research.saveNote.useMutation({ onSuccess: () => { savedNote.refetch(); showToast("Notes saved"); }, onError: error => showToast(error.message) });
-  const tutor = trpc.research.tutor.useMutation({ onSuccess: result => setTutorAnswer(result.answer), onError: error => showToast(error.message.includes("AI_CONSENT_REQUIRED") ? "Enable AI processing consent in your profile before using the tutor." : error.message) });
+  const tutor = trpc.research.tutor.useMutation({ onSuccess: result => setTutorAnswer(result.answer), onError: error => showToast(formatAiError(error.message, "paper tutor")) });
   const papers = useMemo(() => (search.data || []) as Paper[], [search.data]);
 
   useEffect(() => { setNotes(savedNote.data?.content || ""); }, [savedNote.data?.content, active?.id]);

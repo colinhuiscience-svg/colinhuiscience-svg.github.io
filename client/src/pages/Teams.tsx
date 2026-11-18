@@ -1,6 +1,7 @@
 import { Check, MessageCircle, Send, Users, X } from "lucide-react";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { formatAiError } from "@/lib/aiErrors";
 
 export default function TeamsView({ user, showToast }: { user: any; showToast: (text: string) => void }) {
   const teams = trpc.teams.list.useQuery();
@@ -22,6 +23,6 @@ function TeamRoom({ team, user, showToast }: { team: any; user: any; showToast: 
   const messages = trpc.teams.messages.useQuery({ teamId: team.id });
   const send = trpc.teams.send.useMutation({ onSuccess: () => messages.refetch() });
   const [prompt, setPrompt] = useState("");
-  const submit = () => { if (!prompt.trim()) return; send.mutate({ teamId: team.id, prompt: prompt.trim() }, { onSuccess: result => { setPrompt(""); showToast(`${result.creditsRemaining} shared Concierge credits remain.`); }, onError: error => showToast(error.message.includes("PLAN_REQUIRED") ? "Shared Concierge is available on Wisp, Nebula, and Supernova." : error.message) }); };
+  const submit = () => { if (!prompt.trim()) return; send.mutate({ teamId: team.id, prompt: prompt.trim() }, { onSuccess: result => { setPrompt(""); showToast(`${result.creditsRemaining} shared Concierge credits remain.`); }, onError: error => showToast(formatAiError(error.message, "shared Concierge")) }); };
   return <section className="sky-card pad sky-team-room"><div className="sky-card-header"><div><div className="sky-eyebrow">Team page</div><h3 className="sky-card-title">{team.name}</h3></div><span className="sky-chip dark"><Users size={12} /> two researchers</span></div><p className="sky-muted">Keep decisions visible here. The shared Concierge sees this team's thread, not private conversations.</p><div className="sky-ai-thread sky-team-thread">{messages.data?.length ? messages.data.map(item => <div className={`sky-ai-message ${item.message.role === "assistant" ? "ai" : "user"}`} key={item.message.id}><strong>{item.message.role === "assistant" ? "Shared Concierge" : item.user.name || "Team member"}</strong>{item.message.content}</div>) : <div className="sky-ai-message ai"><strong>Shared Concierge</strong>Bring one joint question, one uncertainty, and one next test. Wisp unlocks this room's model-backed thinking partner.</div>}</div><div className="sky-team-composer"><textarea className="sky-textarea" value={prompt} onChange={event => setPrompt(event.target.value)} placeholder={user?.premium ? "Ask the shared Concierge…" : "Upgrade to Wisp to unlock shared Concierge"} disabled={!user?.premium} /><button className="sky-primary-btn" onClick={submit} disabled={!user?.premium || send.isPending || !prompt.trim()}>{send.isPending ? "Thinking…" : <><Send size={14} /> Ask team Concierge</>}</button></div></section>;
 }
