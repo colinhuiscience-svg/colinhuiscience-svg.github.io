@@ -1,8 +1,7 @@
 
-
-## Interface tour and social Reel refresh
-- [x] Expand the first-run guide from four stops to a nine-step tour covering Feed, writing, Paper Desk, AI Concierge, Library, Partnerships, Cloud plans, Coin shop, and Profile.
-- [x] Add explicit page-purpose copy, progress labels, back/next navigation, and a Help-panel action to replay the full tour.
-- [x] Replace the generic Reel treatment with a deterministic, credit-efficient social cut: a pain-point hook in the first two seconds, kinetic typography, animated research cards, collaboration node graphics, plan chips, progress bars, and a clear CTA.
-- [x] Reuse the existing approved logo and narration; no new generative-video credits were used.
-- [x] QA confirms 720×1260, 24 fps, 15 seconds, readable feature progression, clear narration, recognizable branding, and no clipping.
+## Research-informed Reel v2
+- [x] Apply the video research takeaways: immediate pain-point hook, a new visual/narrative beat about every three seconds, one end CTA, and concise high-contrast copy.
+- [x] Keep critical text and the progress indicator out of Instagram’s bottom UI zone; use safe margins and no source-image copy beneath overlays.
+- [x] Replace text-heavy frames with reusable visual assets, image-led panels, illustrated research cards, people/collaboration nodes, and the supplied logo.
+- [x] Render a new 15-second 720×1260 H.264/AAC Reel without additional generative-video credits.
+- [x] Direct frame-sheet QA confirms no embedded headline collisions or clipped text remain.
