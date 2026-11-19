@@ -1,5 +1,3 @@
-
-
 ## Pass 3 implementation decisions
 
 Replace the prototype-only Manus OAuth login surface with application-owned email/password authentication. Signup creates a user record with a scrypt password hash, a short-lived hashed verification token, and the initial 10-coin balance; Resend sends the verification link. Login checks the password and verified timestamp, then signs the existing `webdev_app_session` cookie with the project JWT secret so Preview and the current protected tRPC procedures continue to work. Add a dedicated `/verify-email` route that consumes the token and returns the user to login. Passwords are never logged, returned to the browser, or persisted outside the hash.
@@ -14,7 +12,6 @@ Refresh the visual system with a generated, text-free sky-and-cloud background s
 - `client/src/pages/VerifyEmail.tsx`: verification link consumption and success/error states.
 - `drizzle/schema.ts`, `drizzle/*.sql`: password credentials, verification timestamps, and one-time token persistence.
 - `client/public/sky-clouds.webp`: generated atmospheric background asset used by the app shell.
-
 
 ## Approved feature pass
 
@@ -37,9 +34,18 @@ Stripe card data stays on Stripe Checkout. Secrets remain server-only. Checkout 
 
 Design movement: a quiet digital reading room with a pale atmospheric sky, dense research utility, and restrained editorial typography. Use a split-pane paper desk—search/library rail, large reader surface, and persistent notes/tutor rail—with cloud-blue source badges, yellow/green quote marks, and serif research titles paired with compact sans-serif controls.
 
-
 ## AI-credit and support model
 
 The Concierge uses a separate AI-credit allowance, not publishing coins. Wisp has no Concierge allowance; Nebula receives 100 successful Concierge or paper-tutor responses per monthly reset; Supernova receives 300. A credit is consumed only after consent is present and the provider returns successfully; provider failures refund the credit. Focus validation and community feedback moderation remain product-level operations rather than user Concierge conversations. The UI shows remaining credits and the active cloud tier.
 
 SKY no longer presents a Buy Me a Coffee product or support link. All paid plans are SKY-owned cloud memberships with server-side Stripe pricing and verified webhook entitlements.
+
+## Integrated business website pass
+
+Keep one SKY Studio application and one account system. The public business site becomes the unauthenticated front door at `/`, with shared pages at `/features`, `/updates`, `/events`, `/help`, and `/about`. The existing authenticated research workspace moves to `/dashboard`; `/auth` remains the email/password sign-in and signup route, and successful login redirects to `/dashboard`. Logged-out visitors who attempt `/dashboard` are sent to `/auth` without losing the public-site navigation.
+
+The public site uses the existing SKY butler-cloud logo, cloud atmosphere, editorial/sans typography, and research-workspace language, but presents a restrained SaaS overview rather than a card-heavy marketing funnel. Its content is owner-editable placeholder data for now: feature groups, changelog entries, events, FAQs, and About Us copy.
+
+Add a protected `testerRegistrations` table keyed uniquely by user. The Alpha/Beta page may be viewed publicly, but submission requires a verified account whose server-side `planTier` is Wisp, Nebula, or Supernova. The server—not the browser—checks the current plan, stores track/device/interest/availability/consent, prevents duplicates, and returns explicit eligibility, success, waitlist, and error states. The initial Wisp+ rule is configurable later without changing the public page.
+
+Use a small route-aware `BusinessSite` component for public pages and a reusable `PublicHeader`/`PublicFooter`. Do not duplicate authentication or payment logic; public CTAs link to `/auth` or `/dashboard`, and existing Stripe plan checkout remains inside the dashboard. Keep the route manifest synchronized, add the tester migration through Drizzle, then run checks and Preview verification before the checkpoint.

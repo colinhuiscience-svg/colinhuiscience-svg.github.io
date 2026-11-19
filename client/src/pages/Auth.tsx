@@ -43,7 +43,7 @@ export default function Auth() {
       return;
     }
     persistEmail();
-    login.mutate({ email: email.trim(), password }, { onSuccess: () => window.location.assign("/"), onError: error => setAuthMessage({ type: "error", text: authErrorMessage(error.message) }) });
+    login.mutate({ email: email.trim(), password }, { onSuccess: () => window.location.assign("/dashboard"), onError: error => setAuthMessage({ type: "error", text: authErrorMessage(error.message) }) });
   };
 
   const isPending = login.isPending || signup.isPending || resendVerification.isPending;

@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, isNull, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { articles, coinTransactions, conciergeMessages, emailVerificationTokens, feedback, InsertUser, paperAnnotations, partnershipRequests, partnerships, purchases, researchNotes, savedPapers, stripeEvents, teamConciergeMessages, teamMembers, teams, users } from "../drizzle/schema";
+import { articles, coinTransactions, conciergeMessages, emailVerificationTokens, feedback, InsertUser, paperAnnotations, partnershipRequests, partnerships, purchases, researchNotes, savedPapers, stripeEvents, teamConciergeMessages, teamMembers, teams, testerRegistrations, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -228,3 +228,24 @@ export async function listTeams(userId: number) { const db = await getDb(); if (
 export async function isTeamMember(userId: number, teamId: number) { const db = await getDb(); if (!db) return false; return Boolean((await db.select({ id: teamMembers.id }).from(teamMembers).where(and(eq(teamMembers.teamId, teamId), eq(teamMembers.userId, userId))).limit(1))[0]); }
 export async function listTeamMessages(teamId: number) { const db = await getDb(); if (!db) return []; return db.select({ message: teamConciergeMessages, user: users }).from(teamConciergeMessages).innerJoin(users, eq(teamConciergeMessages.userId, users.id)).where(eq(teamConciergeMessages.teamId, teamId)).orderBy(teamConciergeMessages.createdAt); }
 export async function addTeamConciergeTurn(teamId: number, userId: number, userText: string, assistantText: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.insert(teamConciergeMessages).values([{ teamId, userId, role: "user", content: userText }, { teamId, userId, role: "assistant", content: assistantText }]); }
+
+const TESTER_PLAN_TIERS = new Set(["wisp", "nebula", "supernova"]);
+export function testerEligibility(planTier?: string | null, emailVerifiedAt?: Date | null) {
+  if (!emailVerifiedAt) return { eligible: false, reason: "EMAIL_NOT_VERIFIED" };
+  if (!TESTER_PLAN_TIERS.has(planTier || "free")) return { eligible: false, reason: "PLAN_REQUIRED" };
+  return { eligible: true, reason: null };
+}
+export async function getTesterRegistration(userId: number) {
+  const db = await getDb(); if (!db) return null;
+  return (await db.select().from(testerRegistrations).where(eq(testerRegistrations.userId, userId)).limit(1))[0] || null;
+}
+export async function registerTester(userId: number, input: { track: "alpha" | "beta"; interests: string; device: string; availability: string; consent: boolean }) {
+  const db = await getDb(); if (!db) throw new Error("Database is not available");
+  const user = await getUserById(userId); if (!user) throw new Error("USER_NOT_FOUND");
+  const eligibility = testerEligibility(user.planTier, user.emailVerifiedAt);
+  if (!eligibility.eligible) throw new Error(eligibility.reason || "TESTER_NOT_ELIGIBLE");
+  if (!input.consent) throw new Error("TESTER_CONSENT_REQUIRED");
+  const existing = await getTesterRegistration(userId); if (existing) throw new Error("TESTER_ALREADY_REGISTERED");
+  const result = await db.insert(testerRegistrations).values({ userId, ...input });
+  return { id: Number(result[0].insertId), status: "waitlist" as const, track: input.track };
+}

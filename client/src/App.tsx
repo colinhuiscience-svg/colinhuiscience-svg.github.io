@@ -11,6 +11,7 @@ import Auth from "./pages/Auth";
 import VerifyEmail from "./pages/VerifyEmail";
 import Legal from "./pages/Legal";
 import AdminPayments from "./pages/AdminPayments";
+import BusinessSite from "./pages/BusinessSite";
 import { useParams } from "wouter";
 
 function LegalRoute() {
@@ -21,7 +22,14 @@ function LegalRoute() {
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={() => <BusinessSite page="home" />} />
+      <Route path="/dashboard" component={Home} />
+      <Route path="/features" component={() => <BusinessSite page="features" />} />
+      <Route path="/updates" component={() => <BusinessSite page="updates" />} />
+      <Route path="/events" component={() => <BusinessSite page="events" />} />
+      <Route path="/help" component={() => <BusinessSite page="help" />} />
+      <Route path="/about" component={() => <BusinessSite page="about" />} />
+      <Route path="/testers" component={() => <BusinessSite page="testers" />} />
       <Route path="/auth" component={Auth} />
       <Route path="/verify-email" component={VerifyEmail} />
       <Route path="/legal/:section" component={LegalRoute} />

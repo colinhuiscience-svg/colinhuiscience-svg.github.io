@@ -183,6 +183,19 @@ export const stripeEvents = mysqlTable("stripeEvents", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
+export const testerRegistrations = mysqlTable("testerRegistrations", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id),
+  track: mysqlEnum("track", ["alpha", "beta"]).notNull(),
+  interests: text("interests").notNull(),
+  device: varchar("device", { length: 160 }).notNull(),
+  availability: varchar("availability", { length: 160 }).notNull(),
+  consent: boolean("consent").default(false).notNull(),
+  status: mysqlEnum("status", ["waitlist", "invited", "active", "declined"]).default("waitlist").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({ userIdx: uniqueIndex("tester_registrations_user_idx").on(table.userId), trackIdx: index("tester_registrations_track_idx").on(table.track, table.createdAt) }));
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type Article = typeof articles.$inferSelect;
@@ -198,3 +211,4 @@ export type SavedPaper = typeof savedPapers.$inferSelect;
 export type PaperAnnotation = typeof paperAnnotations.$inferSelect;
 export type ResearchNote = typeof researchNotes.$inferSelect;
 export type Purchase = typeof purchases.$inferSelect;
+export type TesterRegistration = typeof testerRegistrations.$inferSelect;
