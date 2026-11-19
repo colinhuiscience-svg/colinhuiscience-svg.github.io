@@ -44,8 +44,12 @@ SKY no longer presents a Buy Me a Coffee product or support link. All paid plans
 
 Keep one SKY Studio application and one account system. The public business site becomes the unauthenticated front door at `/`, with shared pages at `/features`, `/updates`, `/events`, `/help`, and `/about`. The existing authenticated research workspace moves to `/dashboard`; `/auth` remains the email/password sign-in and signup route, and successful login redirects to `/dashboard`. Logged-out visitors who attempt `/dashboard` are sent to `/auth` without losing the public-site navigation.
 
-The public site uses the existing SKY butler-cloud logo, cloud atmosphere, editorial/sans typography, and research-workspace language, but presents a restrained SaaS overview rather than a card-heavy marketing funnel. Its content is owner-editable placeholder data for now: feature groups, changelog entries, events, FAQs, and About Us copy.
+The public site uses the existing SKY butler-cloud logo, cloud atmosphere, editorial/sans typography, and research-workspace language, but presents a restrained SaaS overview rather than a card-heavy marketing funnel. Its content is placeholder data for now: feature groups, changelog entries, events, FAQs, and About Us copy.
 
 Add a protected `testerRegistrations` table keyed uniquely by user. The Alpha/Beta page may be viewed publicly, but submission requires a verified account whose server-side `planTier` is Wisp, Nebula, or Supernova. The server—not the browser—checks the current plan, stores track/device/interest/availability/consent, prevents duplicates, and returns explicit eligibility, success, waitlist, and error states. The initial Wisp+ rule is configurable later without changing the public page.
 
 Use a small route-aware `BusinessSite` component for public pages and a reusable `PublicHeader`/`PublicFooter`. Do not duplicate authentication or payment logic; public CTAs link to `/auth` or `/dashboard`, and existing Stripe plan checkout remains inside the dashboard. Keep the route manifest synchronized, add the tester migration through Drizzle, then run checks and Preview verification before the checkpoint.
+
+## Student-led positioning
+
+The public acquisition voice is explicitly “built by students, for students.” Hero copy, FAQ, About placeholders, and the image-led Reel should foreground peer language, unfinished student research, and practical next steps rather than institution-first or corporate claims. Use the existing approved visual assets and deterministic renderer for ad refreshes so new creative can be produced without additional generative-video credits.

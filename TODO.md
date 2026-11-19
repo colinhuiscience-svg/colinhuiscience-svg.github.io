@@ -1,6 +1,6 @@
 
-## Integrated public website verification
-- [x] Public overview, features, updates, events, help, About placeholders, alpha/beta registry, shared header/footer, and responsive mobile layout are implemented in the existing SKY app.
-- [x] `/dashboard` is the authenticated workspace entry; successful email/password login redirects there, while the public site remains the unauthenticated front door.
-- [x] Tester submissions are persisted through a server-verified Wisp/Nebula/Supernova eligibility gate with duplicate prevention.
-- [x] Health, route manifest, all public routes, typecheck, tests, build, migration, and responsive Preview screenshots pass.
+
+## Student-to-student advertising
+- [x] Reframe the public homepage as “Built by students, for students,” with peer feedback and student research language in the hero, proof row, FAQ, and About placeholder.
+- [x] Reframe the Reel hook, peer-feedback scene, and CTA around a student-made research room for student researchers.
+- [x] Rerender the 15-second image-led Reel locally at 720×1260 H.264/AAC without using new generative-video credits.

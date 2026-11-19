@@ -143,10 +143,10 @@ def progress(draw, beat):
 def scene_hook(im, d, t):
     # Visual-first cold open: reuse the existing atmospheric workspace image.
     rounded_picture(im, VISUAL_B, (28, 265, W - 28, 940), radius=30, darken=.34)
-    rounded(d, (54, 310, 382, 376), CORAL, None, 18)
-    text(d, (72, 330), "POV: DUE TOMORROW", 294, 16, INK, True)
-    safe_headline(d, 500, "12 TABS.", "ZERO NEXT STEP.", GOLD)
-    text(d, (58, 650), "Research panic is a workflow problem.", W - 116, 23, WHITE, False)
+    rounded(d, (54, 310, 430, 376), CORAL, None, 18)
+    text(d, (72, 330), "BUILT BY STUDENTS", 350, 16, INK, True)
+    safe_headline(d, 500, "YOUR IDEA.", "A BETTER NEXT STEP.", GOLD)
+    text(d, (58, 650), "A research room made for students.", W - 116, 23, WHITE, False)
     # A small visual “idea card” gives the viewer an object to follow.
     rounded(d, (58, 735, W - 58, 870), (8, 20, 31, 235), (185, 217, 232, 150), 20, 2)
     d.ellipse((82, 770, 116, 804), fill=CORAL)
@@ -188,7 +188,7 @@ def scene_sources(im, d, t):
 
 def scene_people(im, d, t):
     rounded_picture(im, VISUAL_B, (42, 276, W - 42, 620), radius=28, darken=.42)
-    pill(d, 68, 308, "FEEDBACK + PARTNERS", CORAL, INK, 300, 14)
+    pill(d, 68, 308, "PEER FEEDBACK + PARTNERS", CORAL, INK, 420, 14)
     safe_headline(d, 390, "DON'T RESEARCH", "IN A VACUUM.", GOLD)
     # People cards are intentionally visual and short.
     people = [("YOU", MINT), ("PEER", CORAL), ("AI", GOLD)]
@@ -199,13 +199,13 @@ def scene_people(im, d, t):
         d.ellipse((x + 18, yy + 25, x + 70, yy + 77), fill=color)
         text(d, (x + 86, yy + 39), label, 82, 15, WHITE, True)
         if i < 2: d.line((x + 178, yy + 52, x + 210, yy + 52), fill=MINT, width=4)
-    text(d, (56, 850), "Specific feedback earns trust — and coins.", W - 112, 21, WHITE, False)
+    text(d, (56, 850), "Student feedback makes the next test possible.", W - 112, 21, WHITE, False)
 
 
 def scene_cta(im, d, t):
     rounded_picture(im, VISUAL_A, (26, 258, W - 26, 916), radius=34, darken=.30)
-    pill(d, 58, 305, "THE NEXT STEP IS YOURS", MINT, INK, 400, 14)
-    safe_headline(d, 470, "MAKE IT", "TESTABLE.", GOLD)
+    pill(d, 58, 305, "FOR STUDENTS, BY STUDENTS", MINT, INK, 440, 14)
+    safe_headline(d, 470, "MAKE YOUR", "QUESTION TESTABLE.", GOLD)
     text(d, (60, 610), "SKY Studio", W - 120, 34, WHITE, True)
     text(d, (60, 662), "A feedback studio for student research-in-progress.", W - 120, 20, WHITE, False)
     # One CTA only, within the safe middle band.
