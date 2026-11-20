@@ -11,8 +11,9 @@ OUT = ROOT / "ads/sky-studio-instagram-reel-v2.mp4"
 LOGO_PATH = ROOT / "client/public/sky-butler-logo.png"
 NARRATION = ROOT / "ads/sky-studio-narration.m4a"
 FRAME_DIR = ROOT / "ads/.reel-frames-v2"
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FONT = "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"
+FONT_BOLD = "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
+FONT_DISPLAY = "/usr/share/fonts/truetype/liberation2/LiberationSerif-Bold.ttf"
 WHITE = (247, 252, 253, 255)
 MINT = (185, 217, 232, 255)
 INK = (8, 20, 31, 255)
@@ -42,8 +43,22 @@ def fit_text(draw, text, max_width, size, bold=True):
     return f
 
 
+def fit_display_text(draw, value, max_width, size):
+    f = font(FONT_DISPLAY, size)
+    while draw.textbbox((0, 0), value, font=f)[2] > max_width and size > 12:
+        size -= 1
+        f = font(FONT_DISPLAY, size)
+    return f
+
+
 def text(draw, xy, value, max_width, size, fill=WHITE, bold=True, anchor=None):
     f = fit_text(draw, value, max_width, size, bold)
+    draw.text(xy, value, font=f, fill=fill, anchor=anchor)
+    return f
+
+
+def display_text(draw, xy, value, max_width, size, fill=WHITE, anchor=None):
+    f = fit_display_text(draw, value, max_width, size)
     draw.text(xy, value, font=f, fill=fill, anchor=anchor)
     return f
 
@@ -83,9 +98,9 @@ def pill(draw, x, y, label, fill, text_fill=INK, max_width=570, size=16):
 
 
 def safe_headline(draw, y, line1, line2=None, accent=GOLD):
-    text(draw, (56, y), line1, W - 112, 48, WHITE, True)
+    display_text(draw, (56, y), line1, W - 112, 48, WHITE)
     if line2:
-        text(draw, (56, y + 58), line2, W - 112, 52, accent, True)
+        display_text(draw, (56, y + 58), line2, W - 112, 52, accent)
 
 
 def build_base():

@@ -53,3 +53,5 @@ Use a small route-aware `BusinessSite` component for public pages and a reusable
 ## Student-led positioning
 
 The public acquisition voice is explicitly “built by students, for students.” Hero copy, FAQ, About placeholders, and the image-led Reel should foreground peer language, unfinished student research, and practical next steps rather than institution-first or corporate claims. Use the existing approved visual assets and deterministic renderer for ad refreshes so new creative can be produced without additional generative-video credits.
+
+- Typography system: IBM Plex Sans for interface/body and metrics, Newsreader for editorial/display and research headings, and IBM Plex Mono for compact metadata/data labels; this replaces the previous Inter + Space Grotesk pairing.
