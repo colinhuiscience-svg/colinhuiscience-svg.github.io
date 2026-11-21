@@ -769,3 +769,41 @@ body { background-image: var(--sky-clouds); background-position: center; backgro
   .site-secondary-button,
   .site-text-link { transition: color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; }
 }
+
+/* Legal safeguards and normalized vertical rhythm */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --lh-display: 1.04;
+  --lh-body: 1.58;
+  --lh-meta: 1.35;
+}
+body { line-height: var(--lh-body); }
+.sky-view-title, .sky-detail-title, .sky-auth-card h1 { line-height: var(--lh-display); }
+.sky-view-heading { margin-bottom: var(--space-7); }
+.sky-view-subtitle { line-height: var(--lh-body); margin-top: var(--space-3); }
+.sky-card-header { margin-bottom: var(--space-5); }
+.sky-muted, .sky-label, .sky-eyebrow, .sky-article-meta { line-height: var(--lh-meta); }
+.legal-paragraph { line-height: var(--lh-body); margin: 0 0 var(--space-6); }
+.legal-nav { margin-top: var(--space-8); gap: var(--space-2); }
+.sky-legal-consent { display: grid; gap: var(--space-3); border: 1px solid rgba(185,217,232,.24); border-radius: 11px; padding: var(--space-4); margin: 0; color: #9aafb6; }
+.sky-legal-consent legend { padding: 0 var(--space-2); color: #b9d9e8; font: 800 10px/1.35 var(--font-meta); letter-spacing: .12em; text-transform: uppercase; }
+.sky-legal-consent .sky-toggle { line-height: 1.45; }
+.sky-legal-consent a { color: #b9d9e8; text-underline-offset: 2px; }
+.sky-legal-consent p { margin: 0; color: #718892; font-size: 10px; line-height: 1.5; }
+.sky-renewal-note { display: block; margin-top: var(--space-3); color: #728084; font-size: 10px; line-height: 1.48; }
+.sky-plan.featured .sky-renewal-note { color: #b7c7c6; }
+button:active { transform: scale(.97); transition: transform 150ms ease-out; }
+@media (prefers-reduced-motion: reduce) { button:active { transform: none; } }
+.site-hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.site-hero-copy .site-eyebrow { margin: 0 0 var(--space-4); line-height: var(--lh-meta); }
+.site-hero-copy h1 { margin: 0 0 var(--space-5); line-height: var(--lh-display); }
+.site-hero-copy p { margin: 0 0 var(--space-6); line-height: var(--lh-body); }
+.site-hero-copy .site-hero-actions { margin: 0 0 var(--space-6); }
+.site-hero-copy .site-proof-row { margin: 0; }

@@ -59,11 +59,12 @@ async function sendVerificationEmail(to: string, verificationUrl: string) {
   if (!response.ok) throw new Error(`Verification email failed: ${response.status}`);
 }
 
-export async function signupWithEmail(req: Request, input: { email: string; password: string; name?: string }) {
+export async function signupWithEmail(req: Request, input: { email: string; password: string; name?: string; ageConfirmed: true; termsAccepted: true }) {
   const email = normalizeEmail(input.email);
   const existing = await db.getUserByEmail(email);
   if (existing) throw new Error(existing.emailVerifiedAt ? "EMAIL_ALREADY_REGISTERED" : "EMAIL_PENDING_VERIFICATION");
-  const userId = await db.createEmailUser({ openId: `email:${randomUUID()}`, email, name: input.name?.trim() || null, passwordHash: await hashPassword(input.password) });
+  const now = new Date();
+  const userId = await db.createEmailUser({ openId: `email:${randomUUID()}`, email, name: input.name?.trim() || null, passwordHash: await hashPassword(input.password), ageConfirmedAt: now, termsAcceptedAt: now });
   const rawToken = randomBytes(32).toString("hex");
   await db.createEmailVerificationToken(userId, hashToken(rawToken), new Date(Date.now() + VERIFICATION_TTL_MS));
   await sendVerificationEmail(email, `${publicOrigin(req)}/verify-email?token=${encodeURIComponent(rawToken)}`);

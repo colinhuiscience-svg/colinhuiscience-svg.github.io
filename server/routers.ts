@@ -15,7 +15,7 @@ export const appRouter = router({
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
-    signup: publicProcedure.input(z.object({ email: z.string().email().max(320), password: z.string().min(8).max(128), name: z.string().trim().min(1).max(120).optional() })).mutation(({ ctx, input }) => signupWithEmail(ctx.req, input)),
+    signup: publicProcedure.input(z.object({ email: z.string().email().max(320), password: z.string().min(8).max(128), name: z.string().trim().min(1).max(120).optional(), ageConfirmed: z.literal(true), termsAccepted: z.literal(true) })).mutation(({ ctx, input }) => signupWithEmail(ctx.req, input)),
     login: publicProcedure.input(z.object({ email: z.string().email().max(320), password: z.string().min(8).max(128) })).mutation(({ ctx, input }) => loginWithEmail(ctx.req, ctx.res, input)),
     resendVerification: publicProcedure.input(z.object({ email: z.string().email().max(320) })).mutation(({ ctx, input }) => resendVerificationEmail(ctx.req, input.email)),
     verifyEmail: publicProcedure.input(z.object({ token: z.string().min(20).max(256) })).mutation(({ input }) => verifyEmail(input.token)),

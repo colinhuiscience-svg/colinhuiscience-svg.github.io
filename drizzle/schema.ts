@@ -8,6 +8,8 @@ export const users = mysqlTable("users", {
   loginMethod: varchar("loginMethod", { length: 64 }),
   passwordHash: varchar("passwordHash", { length: 255 }),
   emailVerifiedAt: timestamp("emailVerifiedAt"),
+  ageConfirmedAt: timestamp("ageConfirmedAt"),
+  termsAcceptedAt: timestamp("termsAcceptedAt"),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
   focus: varchar("focus", { length: 160 }),
   focusValidated: boolean("focusValidated").default(false).notNull(),

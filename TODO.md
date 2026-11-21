@@ -15,3 +15,10 @@
 - [x] Add transform-only press feedback, scale .97 entrances, reduced-motion handling, and no hover lift on frequent research actions.
 - [x] Add a red invalid-password state with a 360ms shake and convert the Help accordion to an in-place height transition.
 - [x] Replace plan emoji badges with typographic tier marks.
+
+## Legal safeguards and vertical rhythm
+- [x] Require age eligibility and Terms/Privacy acceptance at signup, persist acknowledgement timestamps, and generate migration 0010.
+- [x] Disclose recurring monthly renewal and Stripe cancellation terms beside paid plan actions.
+- [x] Document that session replay and marketing email are absent from the prototype; add draft DMCA/copyright reporting and safe-harbor launch guidance.
+- [x] Normalize shared line-height and spacing roles, including the public homepage hero flow.
+- [ ] Obtain qualified lawyer review before live launch; do not treat prototype policy text as legal advice.
