@@ -55,3 +55,8 @@ Use a small route-aware `BusinessSite` component for public pages and a reusable
 The public acquisition voice is explicitly “built by students, for students.” Hero copy, FAQ, About placeholders, and the image-led Reel should foreground peer language, unfinished student research, and practical next steps rather than institution-first or corporate claims. Use the existing approved visual assets and deterministic renderer for ad refreshes so new creative can be produced without additional generative-video credits.
 
 - Typography system: IBM Plex Sans for interface/body and metrics, Newsreader for editorial/display and research headings, and IBM Plex Mono for compact metadata/data labels; this replaces the previous Inter + Space Grotesk pairing.
+
+## UI refinement pass
+Use a quiet editorial interface rather than decorative dashboard tropes: the public homepage presents its three product capabilities as a numbered research sequence, while dense workspace surfaces keep borders, whitespace, and source hierarchy doing the work. Remove the active gradient washes, reduce shadow dependence, tighten corner radii, and keep the cloud image as the only atmospheric background layer. Functional Lucide icons remain where they improve recognition or accessibility; decorative checkmark and emoji badges are removed.
+
+Motion is feedback-led and transform-first. Route surfaces enter from opacity 0 and scale .97, buttons press to .97 for 150ms, hover does not lift cards, password failure shakes and reddens the password field for 360ms, and FAQ answers expand in place with `interpolate-size: allow-keywords`. Reduced-motion users lose movement but retain state/color changes.

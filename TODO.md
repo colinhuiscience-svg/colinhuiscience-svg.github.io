@@ -8,3 +8,10 @@
 ## Typography refresh
 - [x] Replace generic Inter + Space Grotesk usage with IBM Plex Sans, Newsreader, and IBM Plex Mono roles across the app; update the deterministic Reel renderer to use local Liberation font fallbacks.
 - [x] Save the typography research and source URLs in `typography-research.md`.
+
+## UI refinement pass
+- [x] Replace the public homepage three-card feature grid with a numbered editorial feature sequence and remove decorative checkmark proof bullets.
+- [x] Remove active gradient washes, reduce shadow-heavy surfaces and pill controls, and retain the cloud image as the atmospheric background.
+- [x] Add transform-only press feedback, scale .97 entrances, reduced-motion handling, and no hover lift on frequent research actions.
+- [x] Add a red invalid-password state with a 360ms shake and convert the Help accordion to an in-place height transition.
+- [x] Replace plan emoji badges with typographic tier marks.

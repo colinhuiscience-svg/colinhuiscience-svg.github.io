@@ -641,3 +641,131 @@ body { background: linear-gradient(rgba(238,247,249,.24), rgba(238,247,249,.24))
 @media (max-width: 900px) { .site-nav { gap: 12px; } .site-nav a { font-size: 11px; } .site-hero { grid-template-columns: 1fr; min-height: auto; } .site-hero-panel { max-width: 670px; } .site-feature-row { grid-template-columns: 40px 28px minmax(0, 1fr); } .site-feature-row ul { grid-column: 3; } }
 @media (max-width: 700px) { .site-header { height: 68px; } .site-menu-button { display: grid; place-items: center; } .site-nav { display: none; position: absolute; left: 14px; right: 14px; top: 62px; padding: 14px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.96); box-shadow: var(--shadow); } .site-nav.open { display: grid; gap: 4px; } .site-nav a { padding: 10px; } .site-header-actions { margin-left: auto; } .site-signin { display: none; } .site-header-cta { padding: 9px 11px; } .site-logo img { width: 40px; height: 37px; } .site-logo strong { font-size: 20px; } .site-content { padding: 35px 17px 54px; } .site-hero-copy h1, .site-page-intro h1 { font-size: clamp(39px, 13vw, 57px); } .site-hero-copy p, .site-page-intro p { font-size: 14px; } .site-loop { grid-template-columns: 1fr; gap: 15px; } .site-loop > svg { transform: rotate(90deg); } .site-strip { display: grid; gap: 9px; margin-bottom: 43px; } .site-feature-grid, .site-events-grid, .site-about-grid { grid-template-columns: 1fr; } .site-split-callout { grid-template-columns: 1fr; gap: 10px; margin-top: 60px; } .site-feature-row { grid-template-columns: 28px 1fr; gap: 11px; } .site-feature-row > svg { grid-column: 1; grid-row: 1; } .site-feature-row > div:not(.site-feature-index) { grid-column: 2; } .site-feature-row .site-feature-index { grid-column: 1; grid-row: 1; margin-top: 36px; } .site-feature-row ul { grid-column: 2; } .site-help-contact { align-items: flex-start; flex-wrap: wrap; } .site-help-contact .site-text-link { margin-left: 35px; } .site-tester-layout { grid-template-columns: 1fr; } .site-tester-aside { position: static; } .site-form-grid { grid-template-columns: 1fr; } .site-footer { grid-template-columns: 1fr 1fr; } .site-footer-note { grid-column: 1 / -1; text-align: left; } }
 @media (prefers-reduced-motion: reduce) { .site-header-cta, .site-primary-button { transition: none; } }
+
+
+/* SKY UI refinement: quiet research-studio surfaces and restrained motion */
+:root {
+  interpolate-size: allow-keywords;
+  --radius: 12px;
+  --shadow: 0 1px 0 rgba(16, 24, 32, .05);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+}
+
+.theme-switching * { transition: none !important; }
+
+body,
+html { background: var(--paper); }
+body { background-image: var(--sky-clouds); background-position: center; background-size: cover; background-attachment: fixed; }
+
+.sky-auth-shell,
+.sky-loading-screen,
+.site-shell { background-image: var(--sky-clouds); background-position: center; background-size: cover; background-attachment: fixed; }
+.sky-auth-shell { background-color: rgba(247, 245, 239, .84); }
+.sky-loading-screen { background-color: rgba(248, 252, 253, .82); }
+.sky-auth-prototype-shell { background-color: rgba(7, 16, 23, .86); background-blend-mode: multiply; }
+.sky-auth-ambient { display: none; }
+.sky-loading-atmosphere { background: transparent; }
+.site-shell { background-color: rgba(247, 245, 239, .86); background-blend-mode: normal; }
+.site-header { background: rgba(247, 245, 239, .94); backdrop-filter: none; }
+
+.sky-brand-mark,
+.sky-logo-image,
+.sky-plan-cloud { box-shadow: none; filter: none; }
+.sky-card,
+.sky-auth-card,
+.site-feature-card,
+.site-event-card,
+.site-about-grid article,
+.site-tester-card,
+.site-tester-aside,
+.site-hero-panel,
+.sky-guide-card { box-shadow: none; border-radius: var(--radius); }
+
+.sky-primary-btn,
+.sky-quiet-btn,
+.sky-gold-btn,
+.sky-icon-button,
+.sky-prompt-button,
+.sky-nav-item,
+.site-header-cta,
+.site-primary-button,
+.site-secondary-button,
+.site-text-link { transition: transform 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out; }
+.sky-primary-btn:hover,
+.sky-gold-btn:hover,
+.site-header-cta:hover,
+.site-primary-button:hover { transform: none; box-shadow: none; }
+.sky-primary-btn:active,
+.sky-quiet-btn:active,
+.sky-gold-btn:active,
+.sky-icon-button:active,
+.sky-prompt-button:active,
+.site-header-cta:active,
+.site-primary-button:active,
+.site-secondary-button:active,
+.site-text-link:active { transform: scale(.97); }
+.sky-nav-item:hover { transform: none; }
+.sky-nav-item:active { transform: scale(.98); }
+
+.sky-chip,
+.sky-balance-cluster > span,
+.sky-partnership-limit { border-radius: 7px; }
+.sky-chip { padding: 6px 8px; }
+
+.sky-route-shell,
+.sky-main-content,
+.sky-content { animation: sky-route-enter 220ms var(--ease-out) both; }
+@keyframes sky-route-enter { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+.sky-login-form.has-invalid-credentials .sky-input.is-invalid {
+  border-color: #c75a54;
+  box-shadow: 0 0 0 3px rgba(199, 90, 84, .16);
+  animation: sky-password-shake 360ms var(--ease-out);
+}
+@keyframes sky-password-shake {
+  0%, 100% { transform: translateX(0); }
+  16% { transform: translateX(-10px); }
+  33% { transform: translateX(10px); }
+  50% { transform: translateX(-6px); }
+  66% { transform: translateX(6px); }
+  83% { transform: translateX(-3px); }
+}
+
+.site-feature-row { border-bottom-color: rgba(199, 209, 207, .86); }
+.site-feature-row li { display: block; }
+.site-feature-row li svg { display: none; }
+.site-home-feature-sequence .site-feature-row { padding-block: 32px; }
+.site-feature-index { font-family: var(--font-meta); font-size: 12px; letter-spacing: .08em; }
+.site-header-cta,
+.site-primary-button { box-shadow: none; }
+.site-secondary-button { background: rgba(255, 255, 255, .46); }
+.site-hero-panel { box-shadow: none; }
+
+.site-faq-answer { height: 0; overflow: hidden; opacity: 0; transition: height 220ms var(--ease-out), opacity 160ms ease-out; }
+.site-faq.open .site-faq-answer { height: auto; opacity: 1; }
+.site-faq-answer p { margin: -2px 0 24px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sky-quiet-btn:hover,
+  .sky-secondary-button:hover,
+  .site-secondary-button:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-route-shell,
+  .sky-main-content,
+  .sky-content { animation: none; }
+  .sky-login-form.has-invalid-credentials .sky-input.is-invalid { animation: none; }
+  .site-faq-answer { transition: opacity 120ms ease-out; }
+  .sky-primary-btn,
+  .sky-quiet-btn,
+  .sky-gold-btn,
+  .sky-icon-button,
+  .sky-prompt-button,
+  .sky-nav-item,
+  .site-header-cta,
+  .site-primary-button,
+  .site-secondary-button,
+  .site-text-link { transition: color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; }
+}
