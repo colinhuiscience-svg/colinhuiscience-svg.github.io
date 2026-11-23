@@ -12,6 +12,7 @@
     { "path": "/verify-email", "title": "SKY Studio — Verify your email" },
     { "path": "/legal/:section", "title": "SKY Studio — Draft policy" },
     { "path": "/admin/payments", "title": "SKY Studio — Payment events" },
+    { "path": "/owner", "title": "SKY Studio — Owner operations" },
     { "path": "/404", "title": "SKY Studio — Not found" }
   ]
 }

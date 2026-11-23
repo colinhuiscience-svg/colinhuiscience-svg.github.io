@@ -10,7 +10,7 @@ export const PRODUCTS = {
   nebula: { kind: "premium" as const, planTier: "nebula" as const, coins: 75, aiCredits: 100, amountCents: 800, name: "SKY Nebula" },
   supernova: { kind: "premium" as const, planTier: "supernova" as const, coins: 150, aiCredits: 300, amountCents: 1800, name: "SKY Supernova" },
 };
-export type ProductId = keyof typeof PRODUCTS;
+export type ProductId = keyof typeof PRODUCTS | "donation";
 
 type StripeSession = { id: string; url?: string; customer?: string; subscription?: string };
 
@@ -20,8 +20,8 @@ function safeOrigin(value: string, label: string) {
   return origin;
 }
 
-export async function createCheckoutSession(input: { productId: ProductId; userId: number; email?: string | null; origin: string; idempotencyKey: string }) {
-  const product = PRODUCTS[input.productId];
+export async function createCheckoutSession(input: { productId: ProductId; donationAmountCents?: number; userId: number; email?: string | null; origin: string; idempotencyKey: string }) {
+  const product = input.productId === "donation" ? { kind: "donation" as const, coins: 0, aiCredits: 0, planTier: undefined, amountCents: input.donationAmountCents || 0, name: "SKY Studio donation" } : PRODUCTS[input.productId];
   const secret = process.env.STRIPE_SECRET_KEY;
   if (!secret) throw new Error("Stripe is not configured");
   if (!secret.startsWith("sk_test_")) throw new Error("SKY sandbox requires a Stripe test-mode secret");
@@ -106,7 +106,7 @@ export async function handleStripeWebhook(req: Request, res: Response) {
     const session = event.data.object as StripeSession & { metadata?: Record<string, string> };
     const productId = session.metadata?.product_id as ProductId;
     const userId = Number(session.metadata?.user_id);
-    const product = PRODUCTS[productId];
+    const product = productId === "donation" ? { kind: "donation" as const, coins: 0, aiCredits: 0, planTier: undefined, amountCents: 0, name: "SKY Studio donation" } : PRODUCTS[productId as keyof typeof PRODUCTS];
     if (product && userId) await fulfillPurchase(session.id, event.id, product.kind, userId, product.coins, session.subscription, session.customer, product.amountCents, product.planTier, product.aiCredits);
     else if (event.id) await recordStripeEvent(event.id, event.type);
   } else if (event.type === "invoice.paid") {

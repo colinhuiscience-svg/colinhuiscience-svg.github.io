@@ -9,6 +9,8 @@ function authErrorMessage(message: string) {
   if (message.includes("EMAIL_PENDING_VERIFICATION")) return "That account is waiting for email verification. Check your inbox for the link.";
   if (message.includes("EMAIL_NOT_VERIFIED")) return "Verify your email before signing in. Check your inbox for the SKY Studio link.";
   if (message.includes("INVALID_CREDENTIALS")) return "The email or password is not correct.";
+  if (message.includes("BETA_CODE_INVALID_OR_USED")) return "That beta code is invalid or has already been used.";
+  if (message.includes("BETA_CLOSED")) return "The beta access window has closed.";
   if (message.includes("RESEND_API_KEY") || message.includes("Verification email failed")) return "We could not send the verification email. Please try again shortly.";
   return message || "Something went wrong. Please try again.";
 }
@@ -19,6 +21,7 @@ export default function Auth() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
+  const [betaCode, setBetaCode] = useState("");
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [rememberMe, setRememberMe] = useState(() => { try { return Boolean(localStorage.getItem(REMEMBERED_EMAIL_KEY)); } catch { return false; } });
@@ -43,7 +46,7 @@ export default function Auth() {
       if (!ageConfirmed) { setAuthMessage({ type: "error", text: "You must confirm that you are 13 or older to create an account." }); return; }
       if (!termsAccepted) { setAuthMessage({ type: "error", text: "Please accept the Terms of Service and Privacy Notice to continue." }); return; }
       persistEmail();
-      signup.mutate({ email: email.trim(), password, name: name.trim() || undefined, ageConfirmed: true, termsAccepted: true }, { onSuccess: () => { setMode("login"); setPassword(""); setConfirmPassword(""); setAuthMessage({ type: "success", text: "Account created. Check your email for the verification link before signing in." }); }, onError: error => setAuthMessage({ type: "error", text: authErrorMessage(error.message) }) });
+      signup.mutate({ email: email.trim(), password, name: name.trim() || undefined, ageConfirmed: true, termsAccepted: true, betaCode: betaCode.trim() || undefined }, { onSuccess: result => { setMode("login"); setPassword(""); setConfirmPassword(""); setAuthMessage({ type: "success", text: result.beta ? "Beta account created with free Supernova access. You can log in now." : result.emailVerificationFallback ? "Account created and ready to use. Email verification is temporarily unavailable in this prototype." : "Account created. Check your email for the verification link before signing in." }); }, onError: error => setAuthMessage({ type: "error", text: authErrorMessage(error.message) }) });
       return;
     }
     persistEmail();
@@ -63,7 +66,7 @@ export default function Auth() {
   return <main className="sky-auth-shell sky-auth-prototype-shell">
     <div className="sky-auth-ambient" aria-hidden="true"><span /><span /><span /></div>
     <section className="sky-auth-card sky-login-card">
-      <div className="sky-brand auth-brand"><img className="sky-brand-mark sky-logo-image" src="/sky-butler-logo.png" alt="SKY cloud served by a butler" /><div><div className="sky-brand-word">SKY</div><div className="sky-brand-sub">Studio / research</div></div></div>
+      <div className="sky-brand auth-brand"><img className="sky-brand-mark sky-logo-image" src="/sky-butler-logo.png" alt="SKY cloud served by a butler" /><div><div className="sky-brand-word">SKY <span className="sky-beta-mark">BETA</span></div><div className="sky-brand-sub">Studio / research</div></div></div>
       <div className="sky-login-kicker"><LockKeyhole size={13} /> Private research workspace</div>
       <div className="sky-auth-tabs" role="tablist" aria-label="Account access"><button className={mode === "login" ? "active" : ""} role="tab" aria-selected={mode === "login"} onClick={() => switchMode("login")}>Log in</button><button className={mode === "signup" ? "active" : ""} role="tab" aria-selected={mode === "signup"} onClick={() => switchMode("signup")}>Create account</button></div>
       <h1>{mode === "login" ? "Continue your research." : "Make space for the question."}</h1>
@@ -73,6 +76,7 @@ export default function Auth() {
         <div><label className="sky-label" htmlFor="login-email">Email address</label><input id="login-email" className="sky-input" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" required /></div>
         <div><label className="sky-label" htmlFor="login-password">Password</label><input id="login-password" className={`sky-input ${authMessage?.type === "error" && authMessage.text.includes("not correct") ? "is-invalid" : ""}`} type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={8} value={password} onChange={event => { setPassword(event.target.value); if (authMessage?.type === "error") setAuthMessage(null); }} placeholder={mode === "signup" ? "At least 8 characters" : "Your password"} required /></div>
         {mode === "signup" && <div><label className="sky-label" htmlFor="confirm-password">Confirm password</label><input id="confirm-password" className="sky-input" type="password" autoComplete="new-password" minLength={8} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} placeholder="Repeat your password" required /></div>}
+        {mode === "signup" && <div><label className="sky-label" htmlFor="beta-code">Beta invite code <span className="sky-optional">optional</span></label><input id="beta-code" className="sky-input" value={betaCode} onChange={event => setBetaCode(event.target.value.toUpperCase())} placeholder="SKY-BETA-XXXXXXXX" autoCapitalize="characters" /><small className="sky-field-note">A valid code unlocks Supernova at no cost during beta.</small></div>}
         {mode === "signup" && <fieldset className="sky-legal-consent"><legend>Account eligibility</legend><label className="sky-toggle"><input type="checkbox" checked={ageConfirmed} onChange={event => setAgeConfirmed(event.target.checked)} /> I confirm I am 13 or older.</label><label className="sky-toggle"><input type="checkbox" checked={termsAccepted} onChange={event => setTermsAccepted(event.target.checked)} /> I accept the <a href="/legal/terms">Terms of Service</a> and <a href="/legal/privacy">Privacy Notice</a>.</label><p>These safeguards are prototype controls and not legal advice; the published legal text requires lawyer review.</p></fieldset>}
         <div className="sky-login-options"><label className="sky-toggle"><input type="checkbox" checked={rememberMe} onChange={event => setRememberMe(event.target.checked)} /> Remember my email</label>{mode === "login" && <button className="sky-text-button" type="button" onClick={() => setAuthMessage({ type: "success", text: "For a secure reset, contact the SKY Studio team from your verified account email." })}>Need help?</button>}</div>
         <button className="sky-primary-btn sky-login-submit" type="submit" disabled={isPending}>{isPending ? <><LoaderCircle className="sky-spin" size={16} /> {mode === "signup" ? "Creating account…" : "Signing in…"}</> : <>{mode === "signup" ? "Create account" : "Log in"} <ArrowRight size={15} /></>}</button>

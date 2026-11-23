@@ -19,6 +19,9 @@ export const users = mysqlTable("users", {
   aiProcessingConsent: boolean("aiProcessingConsent").default(false).notNull(),
   aiCredits: int("aiCredits").default(0).notNull(),
   aiCreditsResetAt: timestamp("aiCreditsResetAt"),
+  betaAccessUntil: timestamp("betaAccessUntil"),
+  betaInviteId: int("betaInviteId"),
+  donor: boolean("donor").default(false).notNull(),
   coins: int("coins").default(10).notNull(),
   premium: boolean("premium").default(false).notNull(),
   planTier: mysqlEnum("planTier", ["free", "wisp", "nebula", "supernova"]).default("free").notNull(),
@@ -166,7 +169,7 @@ export const researchNotes = mysqlTable("researchNotes", {
 export const purchases = mysqlTable("purchases", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull().references(() => users.id),
-  kind: mysqlEnum("kind", ["coin_pack", "coffee", "premium"]).notNull(),
+  kind: mysqlEnum("kind", ["coin_pack", "coffee", "premium", "donation"]).notNull(),
   planTier: mysqlEnum("planTier", ["free", "wisp", "nebula", "supernova"]).default("free"),
   amountCents: int("amountCents").notNull(),
   coinAmount: int("coinAmount").default(0).notNull(),
@@ -198,6 +201,20 @@ export const testerRegistrations = mysqlTable("testerRegistrations", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, (table) => ({ userIdx: uniqueIndex("tester_registrations_user_idx").on(table.userId), trackIdx: index("tester_registrations_track_idx").on(table.track, table.createdAt) }));
 
+export const betaInvites = mysqlTable("betaInvites", {
+  id: int("id").autoincrement().primaryKey(),
+  codeHash: varchar("codeHash", { length: 64 }).notNull().unique(),
+  usedBy: int("usedBy").references(() => users.id),
+  usedAt: timestamp("usedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const platformSettings = mysqlTable("platformSettings", {
+  key: varchar("key", { length: 64 }).primaryKey(),
+  value: varchar("value", { length: 160 }).notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type Article = typeof articles.$inferSelect;
@@ -214,3 +231,4 @@ export type PaperAnnotation = typeof paperAnnotations.$inferSelect;
 export type ResearchNote = typeof researchNotes.$inferSelect;
 export type Purchase = typeof purchases.$inferSelect;
 export type TesterRegistration = typeof testerRegistrations.$inferSelect;
+export type BetaInvite = typeof betaInvites.$inferSelect;

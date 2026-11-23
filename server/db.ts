@@ -42,8 +42,23 @@ export async function createEmailUser(input: { openId: string; email: string; pa
 export async function createEmailVerificationToken(userId: number, tokenHash: string, expiresAt: Date) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.update(emailVerificationTokens).set({ consumedAt: new Date() }).where(and(eq(emailVerificationTokens.userId, userId), isNull(emailVerificationTokens.consumedAt))); const result = await db.insert(emailVerificationTokens).values({ userId, tokenHash, expiresAt }); return Number(result[0].insertId); }
 export async function getActiveEmailVerificationToken(tokenHash: string) { const db = await getDb(); if (!db) return undefined; return (await db.select().from(emailVerificationTokens).where(and(eq(emailVerificationTokens.tokenHash, tokenHash), isNull(emailVerificationTokens.consumedAt))).limit(1))[0]; }
 export async function markEmailVerified(userId: number, tokenId: number) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.transaction(async tx => { await tx.update(emailVerificationTokens).set({ consumedAt: new Date() }).where(eq(emailVerificationTokens.id, tokenId)); await tx.update(users).set({ emailVerifiedAt: new Date(), lastSignedIn: new Date() }).where(eq(users.id, userId)); }); return getUserById(userId); }
+export async function markEmailVerifiedWithoutToken(userId: number) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.update(users).set({ emailVerifiedAt: new Date(), lastSignedIn: new Date() }).where(eq(users.id, userId)); return getUserById(userId); }
 export async function touchEmailLogin(userId: number) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.update(users).set({ lastSignedIn: new Date() }).where(eq(users.id, userId)); return getUserById(userId); }
-export async function getUserById(id: number) { const db = await getDb(); if (!db) return undefined; return (await db.select().from(users).where(eq(users.id, id)).limit(1))[0]; }
+export async function getUserBadges(id: number) {
+  const db = await getDb(); if (!db) return [] as string[];
+  const [user, articleRows, commentRows] = await Promise.all([
+    db.select({ donor: users.donor, betaInviteId: users.betaInviteId }).from(users).where(eq(users.id, id)).limit(1),
+    db.select({ count: sql<number>`count(*)` }).from(articles).where(and(eq(articles.authorId, id), eq(articles.status, "published"))),
+    db.select({ count: sql<number>`count(*)` }).from(feedback).where(and(eq(feedback.authorId, id), eq(feedback.status, "approved"))),
+  ]);
+  const badges: string[] = [];
+  if (Number(articleRows[0]?.count || 0) >= 10) badges.push("10 articles");
+  if (Number(commentRows[0]?.count || 0) >= 10) badges.push("10 comments");
+  if (user[0]?.donor) badges.push("Heart");
+  if (user[0]?.betaInviteId) badges.push("Beta tester");
+  return badges;
+}
+export async function getUserById(id: number) { const db = await getDb(); if (!db) return undefined; const user = (await db.select().from(users).where(eq(users.id, id)).limit(1))[0]; return user ? { ...user, badges: await getUserBadges(id) } : undefined; }
 
 function parseTags(tags: string | null) { try { return tags ? JSON.parse(tags) as string[] : []; } catch { return tags ? tags.split(",").map(tag => tag.trim()).filter(Boolean) : []; } }
 function mapArticle(row: any, feedbackCount = 0) {
@@ -55,7 +70,10 @@ export async function listPublishedArticles() {
   const rows = await db.select({ article: articles, user: users }).from(articles).innerJoin(users, eq(articles.authorId, users.id)).where(eq(articles.status, "published")).orderBy(desc(articles.publishedAt), desc(articles.createdAt));
   const counts = await db.select({ articleId: feedback.articleId, count: sql<number>`count(${feedback.id})` }).from(feedback).where(eq(feedback.status, "approved")).groupBy(feedback.articleId);
   const countMap = new Map(counts.map(item => [item.articleId, Number(item.count)]));
-  return rows.map(row => mapArticle(row, countMap.get(row.article.id) ?? 0));
+  const mapped = rows.map(row => mapArticle(row, countMap.get(row.article.id) ?? 0));
+  const badgeEntries = await Promise.all([...new Set(mapped.map(item => item.authorId).filter((id): id is number => typeof id === "number"))].map(async id => [id, await getUserBadges(id)] as const));
+  const badgesByUser = new Map(badgeEntries);
+  return mapped.map(item => ({ ...item, authorBadges: badgesByUser.get(item.authorId || 0) || [] }));
 }
 
 export async function getArticleById(id: number) {
@@ -63,7 +81,9 @@ export async function getArticleById(id: number) {
   const rows = await db.select({ article: articles, user: users }).from(articles).innerJoin(users, eq(articles.authorId, users.id)).where(and(eq(articles.id, id), eq(articles.status, "published"))).limit(1);
   if (!rows[0]) return undefined;
   const feedbackRows = await db.select({ item: feedback, user: users }).from(feedback).innerJoin(users, eq(feedback.authorId, users.id)).where(and(eq(feedback.articleId, id), eq(feedback.status, "approved"))).orderBy(desc(feedback.createdAt));
-  return { ...mapArticle(rows[0], feedbackRows.length), feedback: feedbackRows.map(row => ({ id: row.item.id, author: row.user.name || "SKY student", body: row.item.body, aiReason: row.item.aiReason, reward: row.item.rewardAmount })) };
+  const authorBadges = await getUserBadges(rows[0].article.authorId);
+  const feedbackWithBadges = await Promise.all(feedbackRows.map(async row => ({ id: row.item.id, author: row.user.name || "SKY student", authorBadges: await getUserBadges(row.item.authorId), body: row.item.body, aiReason: row.item.aiReason, reward: row.item.rewardAmount })));
+  return { ...mapArticle(rows[0], feedbackRows.length), authorBadges, feedback: feedbackWithBadges };
 }
 
 export async function listUserDrafts(userId: number) { const db = await getDb(); if (!db) return []; return db.select().from(articles).where(and(eq(articles.authorId, userId), eq(articles.status, "draft"))).orderBy(desc(articles.updatedAt)); }
@@ -143,7 +163,7 @@ export async function saveResearchNote(userId: number, paperId: number, content:
 export async function setAiProcessingConsent(userId: number, consent: boolean) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.update(users).set({ aiProcessingConsent: consent }).where(eq(users.id, userId)); return getUserById(userId); }
 export async function listTransactions(userId: number) { const db = await getDb(); if (!db) return []; return db.select().from(coinTransactions).where(eq(coinTransactions.userId, userId)).orderBy(desc(coinTransactions.createdAt)).limit(30); }
 export async function listPurchases(userId: number) { const db = await getDb(); if (!db) return []; return db.select().from(purchases).where(eq(purchases.userId, userId)).orderBy(desc(purchases.createdAt)); }
-export async function createPendingPurchase(userId: number, kind: "coin_pack" | "coffee" | "premium", amountCents: number, coinAmount: number, stripeSessionId: string, checkoutIdempotencyKey: string, stripeCheckoutUrl: string, planTier?: PlanTier) { const db = await getDb(); if (!db) throw new Error("Database is not available"); const row = await db.insert(purchases).values({ userId, kind, amountCents, coinAmount, planTier: planTier || "free", stripeSessionId, checkoutIdempotencyKey, stripeCheckoutUrl, status: "processing" }).onDuplicateKeyUpdate({ set: { stripeSessionId, stripeCheckoutUrl, updatedAt: new Date() } }); return Number(row[0].insertId); }
+export async function createPendingPurchase(userId: number, kind: "coin_pack" | "coffee" | "premium" | "donation", amountCents: number, coinAmount: number, stripeSessionId: string, checkoutIdempotencyKey: string, stripeCheckoutUrl: string, planTier?: PlanTier) { const db = await getDb(); if (!db) throw new Error("Database is not available"); const row = await db.insert(purchases).values({ userId, kind, amountCents, coinAmount, planTier: planTier || "free", stripeSessionId, checkoutIdempotencyKey, stripeCheckoutUrl, status: "processing" }).onDuplicateKeyUpdate({ set: { stripeSessionId, stripeCheckoutUrl, updatedAt: new Date() } }); return Number(row[0].insertId); }
 export async function recordStripeEvent(eventId: string, type: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); try { await db.insert(stripeEvents).values({ id: eventId, type }); return true; } catch { return false; } }
 export async function listStripeEvents() { const db = await getDb(); if (!db) return []; return db.select({ id: stripeEvents.id, type: stripeEvents.type, createdAt: stripeEvents.createdAt }).from(stripeEvents).orderBy(desc(stripeEvents.createdAt)).limit(100); }
 export async function clearPremiumBySubscription(subscriptionId: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.update(users).set({ premium: false, planTier: "free", stripeSubscriptionId: null, aiCredits: 0 }).where(eq(users.stripeSubscriptionId, subscriptionId)); await db.update(purchases).set({ status: "cancelled" }).where(eq(purchases.stripeSubscriptionId, subscriptionId)); }
@@ -159,7 +179,7 @@ export async function fulfillPremiumRenewal(subscriptionId: string, eventId: str
     await tx.insert(coinTransactions).values({ userId: user.id, amount: allowance.monthlyCoins, kind: "premium_renewal", description: `${tier} monthly coins` });
   });
 }
-export async function fulfillPurchase(sessionId: string, eventId: string, type: "coin_pack" | "coffee" | "premium", userId: number, coins: number, subscriptionId?: string, customerId?: string, amountCents = 0, planTier?: PlanTier, aiCredits = 0) {
+export async function fulfillPurchase(sessionId: string, eventId: string, type: "coin_pack" | "coffee" | "premium" | "donation", userId: number, coins: number, subscriptionId?: string, customerId?: string, amountCents = 0, planTier?: PlanTier, aiCredits = 0) {
   const db = await getDb(); if (!db) throw new Error("Database is not available");
   return db.transaction(async tx => {
     const alreadyHandled = (await tx.select({ id: stripeEvents.id }).from(stripeEvents).where(eq(stripeEvents.id, eventId)).limit(1))[0];
@@ -171,6 +191,7 @@ export async function fulfillPurchase(sessionId: string, eventId: string, type: 
     else await tx.insert(purchases).values({ userId, kind: type, planTier: planTier || "free", amountCents, coinAmount: coins, stripeSessionId: sessionId, stripeSubscriptionId: subscriptionId || null, status: "succeeded" });
     if (type === "coin_pack" && coins > 0) { await tx.update(users).set({ coins: sql`${users.coins} + ${coins}` }).where(eq(users.id, userId)); await tx.insert(coinTransactions).values({ userId, amount: coins, kind: "purchase", description: `Purchased ${coins} coins` }); }
     if (type === "premium") { const tier = planTier || "nebula"; const allowance = PLAN_ALLOWANCES[tier]; const resetAt = new Date(); resetAt.setMonth(resetAt.getMonth() + 1); await tx.update(users).set({ premium: true, planTier: tier, stripeSubscriptionId: subscriptionId || null, stripeCustomerId: customerId || null, coins: sql`${users.coins} + ${allowance.monthlyCoins}`, aiCredits: aiCredits || allowance.aiCredits, aiCreditsResetAt: resetAt }).where(eq(users.id, userId)); await tx.insert(coinTransactions).values({ userId, amount: allowance.monthlyCoins, kind: "premium", description: `${tier} monthly coins` }); }
+    else if (type === "donation") await tx.update(users).set({ donor: true, stripeCustomerId: customerId || undefined }).where(eq(users.id, userId));
     else if (customerId) await tx.update(users).set({ stripeCustomerId: customerId }).where(eq(users.id, userId));
   });
 }

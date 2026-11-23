@@ -63,3 +63,9 @@ Motion is feedback-led and transform-first. Route surfaces enter from opacity 0 
 
 ## Legal safeguards and rhythm normalization
 Signup now requires a 13-or-older confirmation and explicit Terms/Privacy acceptance, with timestamp fields persisted in the user record. Subscription plan actions disclose monthly automatic renewal, Stripe portal cancellation, and access through the paid period. The prototype explicitly remains free of session replay, behavioral recording, analytics, and marketing email. A lawyer-review DMCA/copyright reporting draft and safe-harbor launch guidance are available under `/legal/dmca`. Shared spacing and line-height tokens normalize page rhythm, including the public hero stack.
+
+## Beta release and owner operations decision
+The current release is beta-only and is visibly labeled beside SKY branding. Ten hashed, single-use invite codes create accounts that retain free Supernova access only while the release phase is beta; moving to public deployment preserves accounts, research, and the beta-tester badge while revoking that temporary entitlement. Owner operations live behind a separate server-validated session code and expose a selected article window, account growth, feedback, donation totals, and the phase control. The generated Drizzle migration was reviewed locally before being applied to the shared database.
+
+## Achievement and donation decision
+Badges are derived from durable activity rather than client claims: 10 published articles, 10 approved comments, beta tester status, and donor status. The heart donor badge is the only donation recognition and does not unlock product features. Donations use one-time Stripe Checkout with server validation, a $1 minimum, and a bounded currency amount for payment-provider safety; paid cloud plans remain recurring subscriptions.

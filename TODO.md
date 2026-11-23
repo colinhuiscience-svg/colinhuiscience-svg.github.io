@@ -22,3 +22,12 @@
 - [x] Document that session replay and marketing email are absent from the prototype; add draft DMCA/copyright reporting and safe-harbor launch guidance.
 - [x] Normalize shared line-height and spacing roles, including the public homepage hero flow.
 - [ ] Obtain qualified lawyer review before live launch; do not treat prototype policy text as legal advice.
+
+## Beta access and owner operations
+- [x] Add ten single-use beta invite codes; beta-code accounts are auto-verified, receive free Supernova during beta, and remain after public deployment.
+- [x] Add a server-only owner access code, protected owner route, timeframe-filtered article analytics, account/feedback/donation metrics, and an owner-controlled beta/public phase switch.
+- [x] Keep beta/public phase state in the database and apply reviewed migration 0011 to the shared database.
+
+## Community achievement and support
+- [x] Compute server-side badges for 10 published articles, 10 approved comments, beta testers, and donors; expose them on profiles, articles, and feedback surfaces.
+- [x] Add optional Stripe donations with a $1 minimum, no product benefit, and a donor heart badge.

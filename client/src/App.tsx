@@ -12,6 +12,7 @@ import VerifyEmail from "./pages/VerifyEmail";
 import Legal from "./pages/Legal";
 import AdminPayments from "./pages/AdminPayments";
 import BusinessSite from "./pages/BusinessSite";
+import OwnerDashboard from "./pages/OwnerDashboard";
 import { useParams } from "wouter";
 
 function LegalRoute() {
@@ -34,6 +35,7 @@ function Router() {
       <Route path="/verify-email" component={VerifyEmail} />
       <Route path="/legal/:section" component={LegalRoute} />
       <Route path="/admin/payments" component={AdminPayments} />
+      <Route path="/owner" component={OwnerDashboard} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

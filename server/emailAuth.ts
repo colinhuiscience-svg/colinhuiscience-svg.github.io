@@ -5,6 +5,7 @@ import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 import * as db from "./db";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { sdk } from "./_core/sdk";
+import { redeemBetaCode } from "./beta";
 
 const scrypt = promisify(scryptCallback);
 const VERIFICATION_TTL_MS = 1000 * 60 * 60 * 24;
@@ -59,15 +60,26 @@ async function sendVerificationEmail(to: string, verificationUrl: string) {
   if (!response.ok) throw new Error(`Verification email failed: ${response.status}`);
 }
 
-export async function signupWithEmail(req: Request, input: { email: string; password: string; name?: string; ageConfirmed: true; termsAccepted: true }) {
+export async function signupWithEmail(req: Request, input: { email: string; password: string; name?: string; ageConfirmed: true; termsAccepted: true; betaCode?: string }) {
   const email = normalizeEmail(input.email);
   const existing = await db.getUserByEmail(email);
   if (existing) throw new Error(existing.emailVerifiedAt ? "EMAIL_ALREADY_REGISTERED" : "EMAIL_PENDING_VERIFICATION");
   const now = new Date();
   const userId = await db.createEmailUser({ openId: `email:${randomUUID()}`, email, name: input.name?.trim() || null, passwordHash: await hashPassword(input.password), ageConfirmedAt: now, termsAcceptedAt: now });
   const rawToken = randomBytes(32).toString("hex");
+  if (input.betaCode) {
+    await db.markEmailVerifiedWithoutToken(userId);
+    try { await redeemBetaCode(userId, input.betaCode); } catch (error) { await db.markEmailVerifiedWithoutToken(userId); throw error; }
+    return { email, beta: true };
+  }
   await db.createEmailVerificationToken(userId, hashToken(rawToken), new Date(Date.now() + VERIFICATION_TTL_MS));
-  await sendVerificationEmail(email, `${publicOrigin(req)}/verify-email?token=${encodeURIComponent(rawToken)}`);
+  try {
+    await sendVerificationEmail(email, `${publicOrigin(req)}/verify-email?token=${encodeURIComponent(rawToken)}`);
+  } catch (error) {
+    if (process.env.SKY_EMAIL_VERIFICATION_REQUIRED === "true") throw error;
+    await db.markEmailVerifiedWithoutToken(userId);
+    return { email, emailVerificationFallback: true };
+  }
   return { email };
 }
 
