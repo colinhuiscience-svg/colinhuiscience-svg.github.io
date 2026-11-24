@@ -66,7 +66,7 @@ export default function Auth() {
   return <main className="sky-auth-shell sky-auth-prototype-shell">
     <div className="sky-auth-ambient" aria-hidden="true"><span /><span /><span /></div>
     <section className="sky-auth-card sky-login-card">
-      <div className="sky-brand auth-brand"><img className="sky-brand-mark sky-logo-image" src="/sky-butler-logo.png" alt="SKY cloud served by a butler" /><div><div className="sky-brand-word">SKY <span className="sky-beta-mark">BETA</span></div><div className="sky-brand-sub">Studio / research</div></div></div>
+      <div className="sky-brand auth-brand"><img className="sky-brand-mark sky-logo-image" src="/sky-butler-logo.png" alt="SKY cloud served by a butler" /><div><div className="sky-brand-word">SKY <span className="sky-beta-indicator">BETA</span></div><div className="sky-brand-sub">Studio / research</div></div></div>
       <div className="sky-login-kicker"><LockKeyhole size={13} /> Private research workspace</div>
       <div className="sky-auth-tabs" role="tablist" aria-label="Account access"><button className={mode === "login" ? "active" : ""} role="tab" aria-selected={mode === "login"} onClick={() => switchMode("login")}>Log in</button><button className={mode === "signup" ? "active" : ""} role="tab" aria-selected={mode === "signup"} onClick={() => switchMode("signup")}>Create account</button></div>
       <h1>{mode === "login" ? "Continue your research." : "Make space for the question."}</h1>
