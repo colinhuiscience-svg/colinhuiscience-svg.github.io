@@ -9,7 +9,8 @@ function authErrorMessage(message: string) {
   if (message.includes("EMAIL_PENDING_VERIFICATION")) return "That account is waiting for email verification. Check your inbox for the link.";
   if (message.includes("EMAIL_NOT_VERIFIED")) return "Verify your email before signing in. Check your inbox for the SKY Studio link.";
   if (message.includes("INVALID_CREDENTIALS")) return "The email or password is not correct.";
-  if (message.includes("BETA_CODE_INVALID_OR_USED")) return "That beta code is invalid or has already been used.";
+  if (message.includes("BETA_CODE_REQUIRED")) return "A beta invite code is required to enter SKY Studio while beta is active.";
+  if (message.includes("BETA_CODE_INVALID_OR_USED")) return "That beta code is invalid, already used by another account, or does not belong to this account.";
   if (message.includes("BETA_CLOSED")) return "The beta access window has closed.";
   if (message.includes("RESEND_API_KEY") || message.includes("Verification email failed")) return "We could not send the verification email. Please try again shortly.";
   return message || "Something went wrong. Please try again.";
@@ -32,6 +33,7 @@ export default function Auth() {
   const [conciergeReply, setConciergeReply] = useState("");
   const login = trpc.auth.login.useMutation();
   const signup = trpc.auth.signup.useMutation();
+  const betaPhase = trpc.beta.phase.useQuery();
   const resendVerification = trpc.auth.resendVerification.useMutation();
   const conciergePreview = trpc.concierge.preview.useMutation();
 
@@ -50,10 +52,11 @@ export default function Auth() {
       return;
     }
     persistEmail();
-    login.mutate({ email: email.trim(), password }, { onSuccess: () => window.location.assign("/dashboard"), onError: error => setAuthMessage({ type: "error", text: authErrorMessage(error.message) }) });
+    login.mutate({ email: email.trim(), password, betaCode: betaCode.trim() || undefined }, { onSuccess: () => window.location.assign("/dashboard"), onError: error => setAuthMessage({ type: "error", text: authErrorMessage(error.message) }) });
   };
 
   const isPending = login.isPending || signup.isPending || resendVerification.isPending;
+  const betaAccessRequired = betaPhase.data !== "public";
   const showResend = mode === "login" && authMessage?.type === "error" && (authMessage.text.includes("Verify your email") || authMessage.text.includes("waiting for email"));
   const resend = () => { resendVerification.mutate({ email: email.trim() }, { onSuccess: () => setAuthMessage({ type: "success", text: "If that account is waiting for verification, a fresh link is on its way." }), onError: error => setAuthMessage({ type: "error", text: authErrorMessage(error.message) }) }); };
   const submitConcierge = (event: FormEvent<HTMLFormElement>) => {
@@ -75,7 +78,7 @@ export default function Auth() {
         <div><label className="sky-label" htmlFor="login-email">Email address</label><input id="login-email" className="sky-input" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" required /></div>
         <div><label className="sky-label" htmlFor="login-password">Password</label><input id="login-password" className={`sky-input ${authMessage?.type === "error" && authMessage.text.includes("not correct") ? "is-invalid" : ""}`} type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={8} value={password} onChange={event => { setPassword(event.target.value); if (authMessage?.type === "error") setAuthMessage(null); }} placeholder={mode === "signup" ? "At least 8 characters" : "Your password"} required /></div>
         {mode === "signup" && <div><label className="sky-label" htmlFor="confirm-password">Confirm password</label><input id="confirm-password" className="sky-input" type="password" autoComplete="new-password" minLength={8} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} placeholder="Repeat your password" required /></div>}
-        {mode === "signup" && <div><label className="sky-label" htmlFor="beta-code">Beta invite code <span className="sky-optional">optional</span></label><input id="beta-code" className="sky-input" value={betaCode} onChange={event => setBetaCode(event.target.value.toUpperCase())} placeholder="SKY-BETA-XXXXXXXX" autoCapitalize="characters" /><small className="sky-field-note">A valid code unlocks Supernova at no cost during beta.</small></div>}
+        {betaAccessRequired && <div><label className="sky-label" htmlFor="beta-code">Beta invite code</label><input id="beta-code" className="sky-input" value={betaCode} onChange={event => setBetaCode(event.target.value.toUpperCase())} placeholder="SKY-BETA-XXXXXXXX" autoCapitalize="characters" required /><small className="sky-field-note">Required during beta. Use the same code when you return to log in.</small></div>}
         {mode === "signup" && <fieldset className="sky-legal-consent"><legend>Account eligibility</legend><label className="sky-toggle"><input type="checkbox" checked={ageConfirmed} onChange={event => setAgeConfirmed(event.target.checked)} /> I confirm I am 13 or older.</label><label className="sky-toggle"><input type="checkbox" checked={termsAccepted} onChange={event => setTermsAccepted(event.target.checked)} /> I accept the <a href="/legal/terms">Terms of Service</a> and <a href="/legal/privacy">Privacy Notice</a>.</label><p>These safeguards are prototype controls and not legal advice; the published legal text requires lawyer review.</p></fieldset>}
         <div className="sky-login-options"><label className="sky-toggle"><input type="checkbox" checked={rememberMe} onChange={event => setRememberMe(event.target.checked)} /> Remember my email</label>{mode === "login" && <button className="sky-text-button" type="button" onClick={() => setAuthMessage({ type: "success", text: "For a secure reset, contact the SKY Studio team from your verified account email." })}>Need help?</button>}</div>
         <button className="sky-primary-btn sky-login-submit" type="submit" disabled={isPending}>{isPending ? <><LoaderCircle className="sky-spin" size={16} /> {mode === "signup" ? "Creating account…" : "Signing in…"}</> : <>{mode === "signup" ? "Create account" : "Log in"} <ArrowRight size={15} /></>}</button>

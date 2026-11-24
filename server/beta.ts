@@ -47,6 +47,22 @@ export async function redeemBetaCode(userId: number, rawCode: string) {
   return { until };
 }
 
+export async function validateBetaCodeForUser(userId: number, rawCode: string) {
+  const database = await getDb(); if (!database) throw new Error("Database is not available");
+  await ensureBetaInvites();
+  const invite = (await database.select({ id: betaInvites.id }).from(betaInvites).where(and(eq(betaInvites.codeHash, hashCode(rawCode)), eq(betaInvites.usedBy, userId))).limit(1))[0];
+  if (!invite) throw new Error("BETA_CODE_INVALID_OR_USED");
+  return true;
+}
+
+export async function validateUnusedBetaCode(rawCode: string) {
+  const database = await getDb(); if (!database) throw new Error("Database is not available");
+  await ensureBetaInvites();
+  const invite = (await database.select({ id: betaInvites.id }).from(betaInvites).where(and(eq(betaInvites.codeHash, hashCode(rawCode)), isNull(betaInvites.usedBy))).limit(1))[0];
+  if (!invite) throw new Error("BETA_CODE_INVALID_OR_USED");
+  return true;
+}
+
 export async function signOwnerSession(res: Response, req: Request) {
   const token = await sdk.signSession({ openId: OWNER_OPEN_ID, appId: process.env.MANUS_PROJECT_ID ?? "", name: "SKY owner" }, { expiresInMs: 1000 * 60 * 60 * 12 });
   res.cookie(OWNER_COOKIE, token, { ...getSessionCookieOptions(req), maxAge: 1000 * 60 * 60 * 12 });

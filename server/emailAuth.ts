@@ -5,7 +5,7 @@ import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 import * as db from "./db";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { sdk } from "./_core/sdk";
-import { redeemBetaCode } from "./beta";
+import { getPhase, redeemBetaCode, validateBetaCodeForUser, validateUnusedBetaCode } from "./beta";
 
 const scrypt = promisify(scryptCallback);
 const VERIFICATION_TTL_MS = 1000 * 60 * 60 * 24;
@@ -64,6 +64,10 @@ export async function signupWithEmail(req: Request, input: { email: string; pass
   const email = normalizeEmail(input.email);
   const existing = await db.getUserByEmail(email);
   if (existing) throw new Error(existing.emailVerifiedAt ? "EMAIL_ALREADY_REGISTERED" : "EMAIL_PENDING_VERIFICATION");
+  if (await getPhase() === "beta") {
+    if (!input.betaCode) throw new Error("BETA_CODE_REQUIRED");
+    await validateUnusedBetaCode(input.betaCode);
+  }
   const now = new Date();
   const userId = await db.createEmailUser({ openId: `email:${randomUUID()}`, email, name: input.name?.trim() || null, passwordHash: await hashPassword(input.password), ageConfirmedAt: now, termsAcceptedAt: now });
   const rawToken = randomBytes(32).toString("hex");
@@ -94,10 +98,15 @@ export async function resendVerificationEmail(req: Request, emailInput: string) 
   return { sent: true };
 }
 
-export async function loginWithEmail(req: Request, res: Response, input: { email: string; password: string }) {
+export async function loginWithEmail(req: Request, res: Response, input: { email: string; password: string; betaCode?: string }) {
   const user = await db.getUserByEmail(normalizeEmail(input.email));
   if (!user?.passwordHash || !(await verifyPassword(input.password, user.passwordHash))) throw new Error("INVALID_CREDENTIALS");
   if (!user.emailVerifiedAt) throw new Error("EMAIL_NOT_VERIFIED");
+  if (await getPhase() === "beta") {
+    if (!input.betaCode) throw new Error("BETA_CODE_REQUIRED");
+    if (user.betaInviteId) await validateBetaCodeForUser(user.id, input.betaCode);
+    else await redeemBetaCode(user.id, input.betaCode);
+  }
   await db.touchEmailLogin(user.id);
   const sessionToken = await sdk.createSessionToken(user.openId, { name: user.name || user.email || "SKY student", expiresInMs: ONE_YEAR_MS });
   res.cookie(COOKIE_NAME, sessionToken, { ...getSessionCookieOptions(req), maxAge: ONE_YEAR_MS });
