@@ -864,3 +864,61 @@ html.dark .sky-plan-allowance { border-color: var(--line); }
 
 /* Compact yellow beta label used beside SKY STUDIO branding. */
 .site-beta-indicator { display: inline-flex; align-items: center; margin-left: 7px; padding: 3px 6px 2px; border: 1px solid #c99b1e; border-radius: 4px; background: #f5cf58; color: #49380b; font: 800 8px/1 var(--font-meta); letter-spacing: .11em; vertical-align: middle; }
+
+/* Contrast pass: grey copy stays restrained, but no longer disappears into the sky. */
+:root { --muted-ink: #465b63; --muted-ink-strong: #3b5159; }
+.sky-brand-sub, .sky-section-label, .sky-nav-item, .sky-coin-panel small, .sky-profile-mini small,
+.sky-breadcrumb, .sky-view-subtitle, .sky-muted, .sky-article-excerpt, .sky-article-meta,
+.sky-article-score, .sky-stat span, .sky-activity-row, .sky-counter, .sky-back, .sky-price small,
+.sky-benefits, .sky-coin-pack span, .sky-shop-note, .sky-profile-header p, .sky-kpi span,
+.sky-empty, .sky-modal p, .sky-focus-option span, .sky-search svg, .sky-popover p,
+.sky-auth-lede, .sky-auth-trust, .sky-auth-note, .sky-login-card .sky-brand-sub,
+.sky-login-card .sky-auth-lede, .sky-login-card .sky-label, .sky-login-card .sky-toggle,
+.sky-concierge-panel p, .sky-tier-perks span, .research-search-bar > svg,
+.research-result small, .research-year, .research-reader-head p, .research-pdf-fallback,
+.research-color, .research-annotation small, .owner-stats span, .owner-bars > div,
+.site-logo small, .site-proof-row, .site-loop small, .site-strip, .site-feature-row p,
+.site-split-callout p, .site-plan-note p, .site-update p, .site-event-card p,
+.site-about-grid p, .site-tester-card p, .site-tester-aside p, .site-update-meta,
+.site-event-top span, .site-faq p, .site-help-contact p, .site-footer p, .site-footer-note,
+.site-footer-links a, .site-tester-form label {
+  color: var(--muted-ink);
+  font-weight: 550;
+}
+.sky-section-label, .sky-label, .sky-eyebrow, .sky-article-meta, .sky-counter,
+.site-update-meta, .site-event-top span, .site-tester-form label { font-weight: 650; }
+.sky-search input::placeholder, .research-search-bar input::placeholder,
+.sky-login-card .sky-input::placeholder, .sky-input::placeholder, .sky-textarea::placeholder {
+  color: #6a7b82;
+  opacity: 1;
+  font-weight: 500;
+}
+.sky-article-meta .dot { color: #70838a; }
+.sky-search svg, .research-search-bar > svg { color: #5d727a; }
+.sky-select, .research-search-bar select { font-weight: 550; }
+.sky-concierge-card p, .sky-concierge-prompt, .sky-ai-message.user, .sky-suggestion { font-weight: 550; }
+.site-plan-note p { color: #536970; }
+.site-footer-note { color: #53666d; }
+html.dark .sky-brand-sub, html.dark .sky-section-label, html.dark .sky-nav-item,
+html.dark .sky-coin-panel small, html.dark .sky-profile-mini small, html.dark .sky-breadcrumb,
+html.dark .sky-view-subtitle, html.dark .sky-muted, html.dark .sky-article-excerpt,
+html.dark .sky-article-meta, html.dark .sky-article-score, html.dark .sky-stat span,
+html.dark .sky-activity-row, html.dark .sky-counter, html.dark .sky-back,
+html.dark .sky-price small, html.dark .sky-benefits, html.dark .sky-coin-pack span,
+html.dark .sky-shop-note, html.dark .sky-profile-header p, html.dark .sky-kpi span,
+html.dark .sky-empty, html.dark .sky-modal p, html.dark .sky-focus-option span,
+html.dark .sky-popover p, html.dark .sky-tier-perks span, html.dark .research-result small,
+html.dark .research-year, html.dark .research-reader-head p, html.dark .research-pdf-fallback,
+html.dark .research-color, html.dark .research-annotation small, html.dark .owner-stats span,
+html.dark .owner-bars > div {
+  color: #b8c9cc;
+  font-weight: 550;
+}
+html.dark .sky-search input::placeholder, html.dark .research-search-bar input::placeholder,
+html.dark .sky-input::placeholder, html.dark .sky-textarea::placeholder { color: #9db1b6; }
+html.dark .sky-login-card .sky-brand-sub,
+html.dark .sky-login-card .sky-auth-lede,
+html.dark .sky-login-card .sky-label,
+html.dark .sky-login-card .sky-toggle,
+html.dark .sky-auth-trust,
+html.dark .sky-auth-note { color: #b8c9cc; }
