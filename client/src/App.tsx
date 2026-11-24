@@ -26,6 +26,7 @@ function Router() {
       <Route path="/" component={() => <BusinessSite page="home" />} />
       <Route path="/dashboard" component={Home} />
       <Route path="/features" component={() => <BusinessSite page="features" />} />
+      <Route path="/pricing" component={() => <BusinessSite page="pricing" />} />
       <Route path="/updates" component={() => <BusinessSite page="updates" />} />
       <Route path="/events" component={() => <BusinessSite page="events" />} />
       <Route path="/help" component={() => <BusinessSite page="help" />} />
@@ -47,7 +48,7 @@ function App() {
   if (isBooting) return <LoadingScreen onComplete={() => setIsBooting(false)} />;
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultTheme="light">
+      <ThemeProvider defaultTheme="light" switchable>
         <TooltipProvider>
           <Toaster />
           <Router />

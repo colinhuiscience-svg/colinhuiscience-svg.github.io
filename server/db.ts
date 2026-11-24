@@ -5,11 +5,17 @@ import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 type PlanTier = "wisp" | "nebula" | "supernova";
-const PLAN_ALLOWANCES: Record<PlanTier, { monthlyCoins: number; aiCredits: number }> = {
+export const PLAN_ALLOWANCES: Record<PlanTier, { monthlyCoins: number; aiCredits: number }> = {
   wisp: { monthlyCoins: 30, aiCredits: 0 },
   nebula: { monthlyCoins: 75, aiCredits: 100 },
   supernova: { monthlyCoins: 150, aiCredits: 300 },
 };
+export function canPublishWithCoins(coins: number) { return Number.isFinite(coins) && coins >= 1; }
+export function canConsumeAiCredit(credits: number) { return Number.isFinite(credits) && credits >= 1; }
+export function aiCreditAllowance(planTier?: string | null, premium = false) {
+  if (!premium || !planTier || !(planTier in PLAN_ALLOWANCES)) return 0;
+  return PLAN_ALLOWANCES[planTier as PlanTier].aiCredits;
+}
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try { _db = drizzle(process.env.DATABASE_URL); } catch (error) { console.warn("[Database] Failed to connect:", error); _db = null; }
@@ -100,7 +106,7 @@ export async function publishArticle(userId: number, input: { id?: number; title
   const db = await getDb(); if (!db) throw new Error("Database is not available");
   return db.transaction(async tx => {
     const user = (await tx.select().from(users).where(eq(users.id, userId)).limit(1))[0];
-    if (!user || user.coins < 1) throw new Error("INSUFFICIENT_COINS");
+    if (!user || !canPublishWithCoins(user.coins)) throw new Error("INSUFFICIENT_COINS");
     const now = new Date(); let articleId = input.id;
     if (articleId) await tx.update(articles).set({ title: input.title, abstract: input.abstract || null, body: input.body, focus: input.focus, tags: JSON.stringify(input.tags), status: "published", publishedAt: now, updatedAt: now }).where(and(eq(articles.id, articleId), eq(articles.authorId, userId)));
     else { const result = await tx.insert(articles).values({ authorId: userId, title: input.title, abstract: input.abstract || null, body: input.body, focus: input.focus, tags: JSON.stringify(input.tags), status: "published", publishedAt: now }); articleId = Number(result[0].insertId); }
@@ -141,10 +147,10 @@ export async function consumeAiCredit(userId: number) {
       credits = tier && PLAN_ALLOWANCES[tier] ? PLAN_ALLOWANCES[tier].aiCredits : 0;
       resetAt = nextMonth();
     }
-    if (credits < 1) { await tx.update(users).set({ aiCredits: credits, aiCreditsResetAt: resetAt }).where(eq(users.id, userId)); throw new Error(`AI_CREDITS_EXHAUSTED:${resetAt.toISOString()}`); }
+    if (!canConsumeAiCredit(credits)) { await tx.update(users).set({ aiCredits: credits, aiCreditsResetAt: resetAt }).where(eq(users.id, userId)); throw new Error(`AI_CREDITS_EXHAUSTED:${resetAt.toISOString()}`); }
     credits -= 1;
     await tx.update(users).set({ aiCredits: credits, aiCreditsResetAt: resetAt }).where(eq(users.id, userId));
-    const monthlyAllowance = row.premium && row.planTier !== "free" ? PLAN_ALLOWANCES[row.planTier as PlanTier]?.aiCredits ?? 0 : 0;
+    const monthlyAllowance = aiCreditAllowance(row.planTier, row.premium);
     return { creditsRemaining: credits, resetAt, monthlyAllowance };
   });
 }
@@ -250,10 +256,9 @@ export async function isTeamMember(userId: number, teamId: number) { const db = 
 export async function listTeamMessages(teamId: number) { const db = await getDb(); if (!db) return []; return db.select({ message: teamConciergeMessages, user: users }).from(teamConciergeMessages).innerJoin(users, eq(teamConciergeMessages.userId, users.id)).where(eq(teamConciergeMessages.teamId, teamId)).orderBy(teamConciergeMessages.createdAt); }
 export async function addTeamConciergeTurn(teamId: number, userId: number, userText: string, assistantText: string) { const db = await getDb(); if (!db) throw new Error("Database is not available"); await db.insert(teamConciergeMessages).values([{ teamId, userId, role: "user", content: userText }, { teamId, userId, role: "assistant", content: assistantText }]); }
 
-const TESTER_PLAN_TIERS = new Set(["wisp", "nebula", "supernova"]);
-export function testerEligibility(planTier?: string | null, emailVerifiedAt?: Date | null) {
+export function testerEligibility(planTier?: string | null, emailVerifiedAt?: Date | null, betaInviteId?: number | null) {
   if (!emailVerifiedAt) return { eligible: false, reason: "EMAIL_NOT_VERIFIED" };
-  if (!TESTER_PLAN_TIERS.has(planTier || "free")) return { eligible: false, reason: "PLAN_REQUIRED" };
+  if (!betaInviteId) return { eligible: false, reason: "INVITE_CODE_REQUIRED" };
   return { eligible: true, reason: null };
 }
 export async function getTesterRegistration(userId: number) {
@@ -263,7 +268,7 @@ export async function getTesterRegistration(userId: number) {
 export async function registerTester(userId: number, input: { track: "alpha" | "beta"; interests: string; device: string; availability: string; consent: boolean }) {
   const db = await getDb(); if (!db) throw new Error("Database is not available");
   const user = await getUserById(userId); if (!user) throw new Error("USER_NOT_FOUND");
-  const eligibility = testerEligibility(user.planTier, user.emailVerifiedAt);
+  const eligibility = testerEligibility(user.planTier, user.emailVerifiedAt, user.betaInviteId);
   if (!eligibility.eligible) throw new Error(eligibility.reason || "TESTER_NOT_ELIGIBLE");
   if (!input.consent) throw new Error("TESTER_CONSENT_REQUIRED");
   const existing = await getTesterRegistration(userId); if (existing) throw new Error("TESTER_ALREADY_REGISTERED");

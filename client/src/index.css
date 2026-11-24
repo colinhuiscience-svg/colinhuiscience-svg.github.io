@@ -839,3 +839,25 @@ button:active { transform: scale(.97); transition: transform 150ms ease-out; }
 .sky-intentional-error { margin-top: 14px; color: #9b4e43; font-size: 12px; }
 @media (max-width: 760px) { .owner-header, .owner-gate form { display: block; } .owner-phase { display: inline-flex; margin-top: 18px; } .owner-gate form .sky-primary-btn { margin-top: 10px; width: 100%; } .owner-stats, .owner-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 480px) { .owner-stats, .owner-grid { grid-template-columns: 1fr; } }
+
+/* Research readability and dashboard theme tokens */
+.research-highlight { background: #ffe57a; color: #263a3d; padding: 0 2px; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.sky-view-subtitle { color: #405b63; max-width: 720px; }
+.sky-plan > button { margin-bottom: 0; }
+.sky-plan .sky-renewal-note { margin-bottom: 0; }
+html.dark { --paper: #0f1b21; --paper-strong: #16262d; --ink: #e8f0ef; --ink-soft: #b5c8cb; --line: #2c444c; --line-strong: #45626b; --sky-deep: #a9d9e5; }
+html.dark body { background: linear-gradient(rgba(8,19,26,.68), rgba(8,19,26,.68)), var(--sky-clouds) center / cover fixed no-repeat; color: var(--ink); }
+html.dark .sky-app, html.dark .sky-main { color: var(--ink); }
+html.dark .sky-card, html.dark .research-search-bar, html.dark .research-abstract { background: rgba(17,35,43,.92); border-color: var(--line); box-shadow: none; }
+html.dark .sky-view-subtitle, html.dark .sky-muted, html.dark .sky-benefits, html.dark .research-abstract p { color: #b5c8cb; }
+html.dark .sky-input, html.dark .sky-textarea, html.dark .research-search-bar select { background: #10242c; color: var(--ink); border-color: #3a5962; }
+html.dark .sky-input::placeholder, html.dark .sky-textarea::placeholder { color: #829ca3; }
+html.dark .sky-plan.supernova-plan { background: #241f3b; color: #f0eaff; border-color: #7665a9; }
+html.dark .sky-plan.supernova-plan .sky-plan-title-row h3, html.dark .sky-plan.supernova-plan .sky-price, html.dark .sky-plan.supernova-plan .sky-plan-allowance strong { color: #f2edff; text-shadow: none; }
+html.dark .sky-plan.supernova-plan .sky-plan-allowance span, html.dark .sky-plan.supernova-plan .sky-benefits { color: #d4cbea; }
+html.dark .research-result { background: rgba(28,52,62,.8); color: var(--ink); }
+html.dark .research-result:hover, html.dark .research-result.active { background: #1d414d; border-color: #71aebb; }
+html.dark .research-result small, html.dark .research-reader-head p { color: #9fb7bd; }
+html.dark .sky-topbar, html.dark .sky-sidebar { background: rgba(10,25,32,.9); border-color: var(--line); }
+html.dark .sky-plan-allowance { border-color: var(--line); }
+@media (prefers-reduced-motion: reduce) { .research-highlight { transition: none; } }

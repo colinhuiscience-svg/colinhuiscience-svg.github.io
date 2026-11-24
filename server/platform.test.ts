@@ -5,6 +5,7 @@ import { sdk } from "./_core/sdk";
 import { listLLMModels } from "./_core/llm";
 import { generateImage } from "./_core/imageGeneration";
 import { COOKIE_NAME } from "../shared/const";
+import { appRouter } from "./routers";
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 describe("current platform integration", () => {
@@ -50,5 +51,43 @@ describe("current platform integration", () => {
     expect(await sdk.verifySession(token)).toMatchObject({ openId: "user-test" });
     vi.stubEnv("MANUS_PROJECT_ID", "different-project");
     expect(await sdk.verifySession(token)).toBeNull();
+  });
+});
+
+
+describe("SKY plan and provider boundaries", () => {
+  it("locks publishing at zero coins and permits exactly one coin", async () => {
+    const db = await import("./db");
+    expect(db.canPublishWithCoins(0)).toBe(false);
+    expect(db.canPublishWithCoins(1)).toBe(true);
+  });
+
+  it("locks Concierge at zero credits and consumes one at the boundary", async () => {
+    const db = await import("./db");
+    expect(db.canConsumeAiCredit(0)).toBe(false);
+    expect(db.canConsumeAiCredit(1)).toBe(true);
+    expect(db.aiCreditAllowance("free", false)).toBe(0);
+    expect(db.aiCreditAllowance("wisp", true)).toBe(0);
+    expect(db.aiCreditAllowance("nebula", true)).toBe(100);
+    expect(db.aiCreditAllowance("supernova", true)).toBe(300);
+  });
+
+  it("preserves partnership and invite-code boundaries", async () => {
+    const db = await import("./db");
+    expect(db.partnershipLimit("free")).toBe(3);
+    expect(db.partnershipLimit("wisp")).toBe(10);
+    expect(db.partnershipLimit("nebula")).toBe(20);
+    expect(db.partnershipLimit("supernova")).toBe(Infinity);
+    expect(db.testerEligibility("free", new Date(), null).reason).toBe("INVITE_CODE_REQUIRED");
+    expect(db.testerEligibility("free", new Date(), 7).eligible).toBe(true);
+  });
+
+  it("uses Qwen in the default provider configuration", async () => {
+    const ai = await import("./ai");
+    expect(ai.conciergeProviderStatus().isQwenConfigured).toBe(true);
+  });
+  it("keeps the published article list public for cross-user feed loading", async () => {
+    const caller = appRouter.createCaller({ user: null, req: {} as never, res: {} as never });
+    await expect(caller.articles.list()).resolves.toEqual([]);
   });
 });

@@ -1,12 +1,15 @@
 import { invokeLLM } from "./_core/llm";
 
 type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
-const HF_MODEL = process.env.HF_MODEL || "google/gemma-3-4b-it";
+const HF_MODEL = process.env.HF_MODEL || "Qwen/Qwen2.5-7B-Instruct";
 const HF_URL = process.env.HF_INFERENCE_URL || "https://router.huggingface.co/v1/chat/completions";
-const BUILT_IN_MODEL = process.env.MANUS_CONCIERGE_MODEL || "gemini-3.8-flash";
+const BUILT_IN_MODEL = process.env.MANUS_CONCIERGE_MODEL || "Qwen/Qwen2.5-7B-Instruct";
 const AI_PROVIDER = process.env.AI_PROVIDER || "hybrid";
 const OLLAMA_URL = process.env.OLLAMA_BASE_URL || "http://ollama:11434/v1/chat/completions";
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "sky-qwen-guide";
+export function conciergeProviderStatus() {
+  return { provider: AI_PROVIDER, primaryModel: AI_PROVIDER === "ollama" ? OLLAMA_MODEL : HF_MODEL, fallbackModel: BUILT_IN_MODEL, isQwenConfigured: [HF_MODEL, OLLAMA_MODEL, BUILT_IN_MODEL].some(model => model.toLowerCase().includes("qwen")) };
+}
 
 async function callHuggingFace(messages: ChatMessage[], maxTokens = 220) {
   const token = process.env.HF_TOKEN;
@@ -36,7 +39,7 @@ async function callModel(messages: ChatMessage[], maxTokens = 220) {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (AI_PROVIDER !== "hybrid" || !message.includes("402")) throw error;
-    console.warn("Hugging Face inference credits unavailable; using the managed Concierge fallback.");
+    console.warn("Hugging Face inference credits unavailable; using the configured Qwen Concierge fallback.");
     return callBuiltIn(messages, maxTokens);
   }
 }
