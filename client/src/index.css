@@ -962,3 +962,9 @@ html.dark .sky-auth-note { color: #b8c9cc; }
   .research-abstract-head { align-items: flex-start; flex-direction: column; }
   .research-reader-actions { justify-content: flex-start; }
 }
+
+/* Auth tab group: keep the two account modes visually distinct at all viewport sizes. */
+.sky-auth-tabs { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+.sky-auth-tabs button { padding: 0; background: transparent; color: #9aafb6; font: 500 16px/1.35 var(--font-ui), sans-serif; }
+.sky-auth-tabs button.active { color: #f1f6f5; font-weight: 700; }
+.sky-auth-tabs button:focus-visible { outline-offset: 5px; }
