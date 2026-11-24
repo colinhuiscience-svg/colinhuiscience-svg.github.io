@@ -6,13 +6,13 @@ import { trpc } from "@/lib/trpc";
 type Page = "home" | "features" | "pricing" | "updates" | "events" | "help" | "about" | "testers";
 
 const featureGroups = [
-  { icon: Layers3, eyebrow: "01 / Publish", title: "Research in progress has a home.", body: "Turn a rough observation, note, dataset, or code idea into a clear article that other students can actually respond to.", items: ["Custom focus validation", "Drafts and published work", "Constructive peer feedback"] },
+  { icon: Layers3, eyebrow: "01 / Publish", title: "Research in progress has a home.", body: "Turn a rough observation, note, dataset, or code idea into a clear article that other students can actually respond to.", items: ["Custom focus validation", "Drafts and published work", "Constructive peer feedback", "Copy citations and read abstracts aloud"] },
   { icon: Sparkles, eyebrow: "02 / Think", title: "A coach that keeps your thinking yours.", body: "SKY Concierge helps narrow questions, stress-test methods, and identify the next test without writing the work for you.", items: ["Guide-only coaching", "Paper Desk tutor", "Monthly AI-credit visibility"] },
   { icon: Users, eyebrow: "03 / Collaborate", title: "Make a useful connection actionable.", body: "Invite another student to partner, accept requests, and keep a shared research thread visible in a team room.", items: ["Partnership requests", "Free team pages", "Shared Concierge on Wisp+"] },
 ];
 
 const updates = [
-  { date: "Nov 2026", label: "Platform", title: "Paper Desk enters the studio", body: "Search ArXiv and PubMed, save papers, annotate evidence, and keep sidecar notes beside the reader." },
+  { date: "Nov 2026", label: "Platform", title: "Paper Desk enters the studio", body: "Search ArXiv and PubMed, save papers, annotate evidence, keep sidecar notes beside the reader, copy a citation, and listen to an abstract aloud." },
   { date: "Nov 2026", label: "Collaboration", title: "Partnerships and teams", body: "Students can invite peers into small research teams with plan-aware shared Concierge access." },
   { date: "Nov 2026", label: "Access", title: "Cloud plans become clearer", body: "Wisp, Nebula, and Supernova now show separate publishing coins and AI-credit allowances." },
 ];

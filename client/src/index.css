@@ -922,3 +922,43 @@ html.dark .sky-login-card .sky-label,
 html.dark .sky-login-card .sky-toggle,
 html.dark .sky-auth-trust,
 html.dark .sky-auth-note { color: #b8c9cc; }
+
+/* Business-site cloud contrast: public copy needs a darker ink than the dashboard's quiet grey. */
+.site-shell .site-hero-copy p,
+.site-shell .site-page-intro p,
+.site-shell .site-feature-row p,
+.site-shell .site-split-callout p,
+.site-shell .site-update p,
+.site-shell .site-event-card p,
+.site-shell .site-about-grid p,
+.site-shell .site-tester-card p,
+.site-shell .site-tester-aside p,
+.site-shell .site-faq p,
+.site-shell .site-help-contact p,
+.site-shell .site-footer p,
+.site-shell .site-footer-note {
+  color: #304e59;
+  font-weight: 550;
+}
+.site-shell .site-eyebrow { color: #2f6e83; font-weight: 900; }
+.site-shell .site-proof-row,
+.site-shell .site-strip,
+.site-shell .site-logo small,
+.site-shell .site-footer-links a { color: #3d5a64; font-weight: 600; }
+.site-shell .site-feature-row li,
+.site-shell .site-tester-aside li { color: #294b57; font-weight: 600; }
+.site-shell .site-feature-index { color: #55717a; font-weight: 700; }
+.site-shell .site-nav a,
+.site-shell .site-signin { color: #314f5a; font-weight: 750; }
+.site-shell .site-plan-note p { color: #c4d5d7; }
+.site-shell .site-hero-panel .site-loop small { color: #c0d0d3; }
+.site-shell .site-event-top span,
+.site-shell .site-update-meta,
+.site-shell .site-tester-form label { color: #345762; font-weight: 700; }
+.research-abstract-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.research-abstract-head .sky-eyebrow { margin-bottom: 0; }
+.research-reader-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+@media (max-width: 620px) {
+  .research-abstract-head { align-items: flex-start; flex-direction: column; }
+  .research-reader-actions { justify-content: flex-start; }
+}
