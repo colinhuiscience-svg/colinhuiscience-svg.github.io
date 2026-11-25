@@ -968,3 +968,16 @@ html.dark .sky-auth-note { color: #b8c9cc; }
 .sky-auth-tabs button { padding: 0; background: transparent; color: #9aafb6; font: 500 16px/1.35 var(--font-ui), sans-serif; }
 .sky-auth-tabs button.active { color: #f1f6f5; font-weight: 700; }
 .sky-auth-tabs button:focus-visible { outline-offset: 5px; }
+
+/* Legal pages use the same quiet editorial system as the public site. */
+.legal-page { min-height: 100vh; color: var(--ink); background: linear-gradient(rgba(238,247,249,.3), rgba(238,247,249,.3)), var(--sky-clouds) center / cover fixed no-repeat; }
+.legal-shell { max-width: 980px; margin: 0 auto; padding: clamp(28px, 6vw, 72px) clamp(18px, 5vw, 64px) 80px; }
+.legal-shell .sky-back { display: inline-flex; align-items: center; color: #345762; text-decoration: none; font-weight: 700; margin-bottom: 40px; }
+.legal-shell .sky-back:hover { color: var(--ink); }
+.legal-shell .sky-eyebrow { margin-bottom: 12px; }
+.legal-shell .sky-view-title { max-width: 820px; font-size: clamp(42px, 7vw, 78px); line-height: .94; }
+.legal-paragraph { max-width: 790px; margin: 22px 0; color: #304e59; font-size: 14px; line-height: 1.8; font-weight: 550; }
+.legal-nav { display: flex; flex-wrap: wrap; gap: 10px 18px; max-width: 790px; margin-top: 48px; padding-top: 18px; border-top: 1px solid rgba(199,209,207,.9); }
+.legal-nav a { color: #345762; font-size: 12px; font-weight: 750; text-decoration: none; }
+.legal-nav a:hover, .legal-nav a.active { color: var(--ink); }
+@media (max-width: 560px) { .legal-shell { padding-top: 24px; } .legal-shell .sky-back { margin-bottom: 30px; } .legal-paragraph { font-size: 13px; } }
