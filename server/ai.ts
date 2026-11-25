@@ -38,8 +38,8 @@ async function callModel(messages: ChatMessage[], maxTokens = 220) {
     return await callHuggingFace(messages, maxTokens);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    if (AI_PROVIDER !== "hybrid" || !message.includes("402")) throw error;
-    console.warn("Hugging Face inference credits unavailable; using the configured Qwen Concierge fallback.");
+    if (AI_PROVIDER !== "hybrid") throw error;
+    console.warn(`Hugging Face Concierge request failed (${message.slice(0, 160)}); using the configured Qwen Concierge fallback.`);
     return callBuiltIn(messages, maxTokens);
   }
 }
