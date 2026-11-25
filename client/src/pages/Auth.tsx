@@ -13,6 +13,17 @@ function authErrorMessage(message: string) {
   if (message.includes("BETA_CODE_INVALID_OR_USED")) return "That beta code is invalid, already used by another account, or does not belong to this account.";
   if (message.includes("BETA_CLOSED")) return "The beta access window has closed.";
   if (message.includes("RESEND_API_KEY") || message.includes("Verification email failed")) return "We could not send the verification email. Please try again shortly.";
+  if (message.trim().startsWith("[")) {
+    try {
+      const issues = JSON.parse(message) as Array<{ path?: unknown }>;
+      const paths = new Set(issues.flatMap(issue => Array.isArray(issue.path) ? issue.path.map(String) : []));
+      if (paths.has("email") && paths.has("password")) return "Enter a valid email address and a password of at least 8 characters.";
+      if (paths.has("betaCode")) return "Enter a valid beta invite code to continue.";
+      return "Check your account details and try again.";
+    } catch {
+      return "Check your account details and try again.";
+    }
+  }
   return message || "Something went wrong. Please try again.";
 }
 
