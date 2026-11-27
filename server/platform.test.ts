@@ -84,6 +84,7 @@ describe("SKY plan and provider boundaries", () => {
 
   it("uses Qwen in the default provider configuration", async () => {
     const ai = await import("./ai");
+    expect(ai.conciergeProviderStatus().provider).toBe("qwen-self-hosted");
     expect(ai.conciergeProviderStatus().isQwenConfigured).toBe(true);
   });
   it("keeps the published article list public for cross-user feed loading", async () => {

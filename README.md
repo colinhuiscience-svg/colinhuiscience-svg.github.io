@@ -7,8 +7,23 @@ React / Express / tRPC / Drizzle starter, adapted from the Sandbox web-db-user t
 - `pnpm db:migrate`: apply checked-in migrations. `pnpm db:push`: generate and apply new schema changes.
 - `pnpm check` / `pnpm test`: types and application tests.
 
-Start with the Webdev skill's default-template guide. Platform login, storage, payments and service contracts live in its shared references; read the relevant capability before extending its helper.
+## Free self-hosted Qwen Concierge
 
-`server/_core/publicConfig.ts` exposes only named public runtime values. Private keys stay server-side. The platform serves managed `/manus-storage/` assets; the application does not register a second proxy.
+SKY uses only a self-hosted Qwen model through Ollama's OpenAI-compatible endpoint. It does not call Hugging Face or a managed LLM fallback. The default compose setup uses the `sky-qwen-guide` model built from `qwen3:4b` in `ollama/Modelfile`.
 
-Platform configuration is readable and editable through `webdev.config`. Default settings are initial values, not enforced constraints. The agent may modify the files, commands and configuration or follow the flexible guide for another stack.
+```bash
+docker compose -f docker-compose.ollama.yml up -d
+docker compose -f docker-compose.ollama.yml exec ollama ollama pull qwen3:4b
+docker compose -f docker-compose.ollama.yml exec ollama ollama create sky-qwen-guide -f /sky-ollama/Modelfile
+```
+
+The SKY service connects with:
+
+```env
+QWEN_BASE_URL=http://ollama:11434/v1/chat/completions
+QWEN_MODEL=sky-qwen-guide
+```
+
+Self-hosting removes per-prompt provider charges and external token allowances. It is not literally unlimited: throughput, simultaneous users, context length, and response time are limited by the host's CPU, RAM, storage, and optional GPU. If the Qwen endpoint is offline, SKY reports the Concierge as unavailable and refunds any consumed Concierge credit.
+
+Platform login, storage, payments and service contracts live in the Webdev shared references. `server/_core/publicConfig.ts` exposes only named public runtime values; private keys stay server-side. The platform serves managed `/manus-storage/` assets; the application does not register a second proxy.
