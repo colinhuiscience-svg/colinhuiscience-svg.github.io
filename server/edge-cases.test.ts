@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { appRouter } from "./routers";
+import { BETA_CODES } from "./beta";
 import { SKY_LIMITS, validateAuthFields } from "@shared/validation";
 
 describe("SKY checklist edge cases", () => {
+  it("keeps exactly 25 unique, normalized beta invite codes in the backend seed list", () => {
+    expect(BETA_CODES).toHaveLength(25);
+    expect(new Set(BETA_CODES).size).toBe(25);
+    expect(BETA_CODES.every(code => /^SKY-BETA-[A-F0-9]{8}$/.test(code))).toBe(true);
+  });
+
   it("gives field-level feedback for blank email and whitespace-only password", () => {
     expect(validateAuthFields({ email: "   ", password: "        ", mode: "login" })).toEqual({
       email: "Enter a valid email address.",
