@@ -1,6 +1,7 @@
 import { ArrowRight, CheckCircle2, Cloud, LoaderCircle, LockKeyhole, MessageCircle, Send, ShieldCheck, Sparkles, Users, X } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { SKY_LIMITS, validateAuthFields } from "@shared/validation";
 
 const REMEMBERED_EMAIL_KEY = "sky.remembered-email";
 
@@ -17,7 +18,10 @@ function authErrorMessage(message: string) {
     try {
       const issues = JSON.parse(message) as Array<{ path?: unknown }>;
       const paths = new Set(issues.flatMap(issue => Array.isArray(issue.path) ? issue.path.map(String) : []));
-      if (paths.has("email") && paths.has("password")) return "Enter a valid email address and a password of at least 8 characters.";
+      if (paths.has("email") && paths.has("password")) return "Enter a valid email address and a password with at least 8 characters plus one non-space character.";
+      if (paths.has("email")) return "Enter a valid email address.";
+      if (paths.has("password")) return "Use a password with at least 8 characters and at least one non-space character.";
+      if (paths.has("name")) return "Add a display name of 120 characters or fewer.";
       if (paths.has("betaCode")) return "Enter a valid beta invite code to continue.";
       return "Check your account details and try again.";
     } catch {
@@ -54,6 +58,11 @@ export default function Auth() {
   const submitAuth = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setAuthMessage(null);
+    const fieldErrors = validateAuthFields({ email, password, confirmPassword, mode });
+    if (fieldErrors.email || fieldErrors.password || fieldErrors.confirmPassword) {
+      setAuthMessage({ type: "error", text: fieldErrors.email || fieldErrors.password || fieldErrors.confirmPassword || "Check your account details and try again." });
+      return;
+    }
     if (betaPhase.isLoading || betaPhase.isError || !betaPhase.data) { setAuthMessage({ type: "error", text: "SKY access status is unavailable. Please refresh and try again." }); return; }
     if (mode === "signup") {
       if (password !== confirmPassword) { setAuthMessage({ type: "error", text: "Passwords do not match." }); return; }
@@ -87,10 +96,10 @@ export default function Auth() {
       <div className="sky-auth-tabs" role="tablist" aria-label="Account access"><button className={mode === "login" ? "active" : ""} role="tab" aria-selected={mode === "login"} onClick={() => switchMode("login")}>Log in</button><button className={mode === "signup" ? "active" : ""} role="tab" aria-selected={mode === "signup"} onClick={() => switchMode("signup")}>Create account</button></div>
       <h1>{mode === "login" ? "Continue your research." : "Make space for the question."}</h1>
       <form className={`sky-login-form ${authMessage?.type === "error" && authMessage.text.includes("not correct") ? "has-invalid-credentials" : ""}`} onSubmit={submitAuth} noValidate>
-        {mode === "signup" && <div><label className="sky-label" htmlFor="signup-name">Display name</label><input id="signup-name" className="sky-input" type="text" autoComplete="name" value={name} onChange={event => setName(event.target.value)} placeholder="How should other students know you?" required /></div>}
-        <div><label className="sky-label" htmlFor="login-email">Email address</label><input id="login-email" className="sky-input" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" required /></div>
-        <div><label className="sky-label" htmlFor="login-password">Password</label><input id="login-password" className={`sky-input ${authMessage?.type === "error" && authMessage.text.includes("not correct") ? "is-invalid" : ""}`} type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={8} value={password} onChange={event => { setPassword(event.target.value); if (authMessage?.type === "error") setAuthMessage(null); }} placeholder={mode === "signup" ? "At least 8 characters" : "Your password"} required /></div>
-        {mode === "signup" && <div><label className="sky-label" htmlFor="confirm-password">Confirm password</label><input id="confirm-password" className="sky-input" type="password" autoComplete="new-password" minLength={8} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} placeholder="Repeat your password" required /></div>}
+        {mode === "signup" && <div><label className="sky-label" htmlFor="signup-name">Display name</label><input id="signup-name" className="sky-input" type="text" autoComplete="name" value={name} maxLength={SKY_LIMITS.displayName} dir="auto" onChange={event => setName(event.target.value)} placeholder="How should other students know you?" required /><small className="sky-field-note">{name.length}/{SKY_LIMITS.displayName}</small></div>}
+        <div><label className="sky-label" htmlFor="login-email">Email address</label><input id="login-email" className="sky-input" type="email" autoComplete="email" value={email} maxLength={SKY_LIMITS.email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" required /></div>
+        <div><label className="sky-label" htmlFor="login-password">Password</label><input id="login-password" className={`sky-input ${authMessage?.type === "error" && (authMessage.text.includes("not correct") || authMessage.text.includes("Password")) ? "is-invalid" : ""}`} type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={8} maxLength={SKY_LIMITS.password} value={password} onChange={event => { setPassword(event.target.value); if (authMessage?.type === "error") setAuthMessage(null); }} placeholder={mode === "signup" ? "At least 8 characters" : "Your password"} required /></div>
+        {mode === "signup" && <div><label className="sky-label" htmlFor="confirm-password">Confirm password</label><input id="confirm-password" className="sky-input" type="password" autoComplete="new-password" minLength={8} maxLength={SKY_LIMITS.password} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} placeholder="Repeat your password" required /></div>}
         {betaPhase.isLoading && <small className="sky-field-note">Checking SKY access phase…</small>}
         {betaPhase.isError && <div className="sky-intentional-error" role="alert"><ShieldCheck size={16} /><span>SKY access status could not be checked. Refresh before signing in.</span></div>}
         {betaAccessRequired && <div><label className="sky-label" htmlFor="beta-code">Beta invite code</label><input id="beta-code" className="sky-input" value={betaCode} onChange={event => setBetaCode(event.target.value.toUpperCase())} placeholder="SKY-BETA-XXXXXXXX" autoCapitalize="characters" required /><small className="sky-field-note">Required during beta. Use the same code when you return to log in.</small></div>}

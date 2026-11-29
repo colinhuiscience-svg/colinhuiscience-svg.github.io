@@ -981,3 +981,19 @@ html.dark .sky-auth-note { color: #b8c9cc; }
 .legal-nav a { color: #345762; font-size: 12px; font-weight: 750; text-decoration: none; }
 .legal-nav a:hover, .legal-nav a.active { color: var(--ink); }
 @media (max-width: 560px) { .legal-shell { padding-top: 24px; } .legal-shell .sky-back { margin-bottom: 30px; } .legal-paragraph { font-size: 13px; } }
+
+/* Resilience: user text can be emoji, Arabic, mixed-direction, or much longer than the viewport. */
+.sky-app, .site-shell, .legal-page, .owner-shell { overflow-wrap: anywhere; }
+.sky-detail-title, .sky-article h3, .sky-article-excerpt, .sky-prose, .sky-feedback, .sky-ai-message,
+.sky-profile-header, .sky-activity-row, .sky-network-banner, .site-shell, .legal-page, .owner-shell {
+  unicode-bidi: plaintext;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.sky-field-note { display: block; margin-top: 5px; color: var(--muted-ink); font-size: 10px; line-height: 1.35; }
+.sky-network-banner { position: fixed; left: 50%; top: 12px; z-index: 30; width: min(680px, calc(100vw - 24px)); transform: translateX(-50%); display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 11px 14px; border: 1px solid #d7b45b; border-radius: 10px; background: #fff6d8; color: #594516; box-shadow: 0 8px 24px rgba(47, 37, 8, .12); font-size: 11px; }
+.sky-network-banner strong, .sky-network-banner span { display: block; }
+.sky-network-banner strong { font-size: 12px; }
+.sky-network-banner span { margin-top: 3px; line-height: 1.45; }
+html.dark .sky-network-banner { border-color: #927d38; background: #2c291b; color: #f4df91; }
+@media (max-width: 560px) { .sky-network-banner { display: block; } .sky-network-banner span { margin-top: 4px; } }

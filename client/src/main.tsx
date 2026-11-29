@@ -63,10 +63,23 @@ const trpcClient = trpc.createClient({
         return {};
       },
       fetch(input, init) {
-        const request = () => globalThis.fetch(input, {
-          ...(init ?? {}),
-          credentials: "include",
-        });
+        const request = async () => {
+          const controller = new AbortController();
+          const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+          try {
+            const response = await globalThis.fetch(input, { ...(init ?? {}), credentials: "include", signal: controller.signal });
+            window.dispatchEvent(new CustomEvent("sky:network-status", { detail: "online" }));
+            return response;
+          } catch (error) {
+            if (error instanceof DOMException && error.name === "AbortError") {
+              window.dispatchEvent(new CustomEvent("sky:network-status", { detail: "slow" }));
+              throw new Error("SKY_NETWORK_TIMEOUT");
+            }
+            throw error;
+          } finally {
+            window.clearTimeout(timeoutId);
+          }
+        };
 
         return (async () => {
           for (let attempt = 0; attempt < 2; attempt += 1) {

@@ -1,5 +1,5 @@
 import { Toaster } from "@/components/ui/sonner";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
@@ -43,6 +43,25 @@ function Router() {
   );
 }
 
+function NetworkStatusBanner() {
+  const [status, setStatus] = useState<"online" | "offline" | "slow">(() => typeof navigator === "undefined" || navigator.onLine ? "online" : "offline");
+  useEffect(() => {
+    const goOnline = () => setStatus("online");
+    const goOffline = () => setStatus("offline");
+    const onNetworkStatus = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (detail === "slow") setStatus("slow");
+      if (detail === "online") setStatus("online");
+    };
+    window.addEventListener("online", goOnline);
+    window.addEventListener("offline", goOffline);
+    window.addEventListener("sky:network-status", onNetworkStatus);
+    return () => { window.removeEventListener("online", goOnline); window.removeEventListener("offline", goOffline); window.removeEventListener("sky:network-status", onNetworkStatus); };
+  }, []);
+  if (status === "online") return null;
+  return <div className="sky-network-banner" role="status" aria-live="polite"><strong>{status === "offline" ? "You are offline." : "The connection is taking longer than usual."}</strong><span>{status === "offline" ? "Your local edits remain on screen. Reconnect before saving, publishing, or starting Checkout." : "SKY will retry transient requests once. Keep this page open and try again when the connection settles."}</span></div>;
+}
+
 function App() {
   const [isBooting, setIsBooting] = useState(true);
   if (isBooting) return <LoadingScreen onComplete={() => setIsBooting(false)} />;
@@ -51,6 +70,7 @@ function App() {
       <ThemeProvider defaultTheme="light" switchable>
         <TooltipProvider>
           <Toaster />
+          <NetworkStatusBanner />
           <Router />
         </TooltipProvider>
       </ThemeProvider>
