@@ -18,6 +18,8 @@ const redirectToLoginIfUnauthorized = (error: unknown) => {
 
   if (!isUnauthorized) return;
 
+  try { sessionStorage.removeItem("manus-cookie"); } catch { /* Storage can be denied. */ }
+
   startLogin();
 };
 

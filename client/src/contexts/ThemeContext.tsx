@@ -10,6 +10,19 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+function readStoredTheme(defaultTheme: Theme): Theme {
+  try {
+    const stored = localStorage.getItem("theme");
+    return stored === "dark" || stored === "light" ? stored : defaultTheme;
+  } catch {
+    return defaultTheme;
+  }
+}
+
+function storeTheme(theme: Theme) {
+  try { localStorage.setItem("theme", theme); } catch { /* Storage can be denied. */ }
+}
+
 interface ThemeProviderProps {
   children: React.ReactNode;
   defaultTheme?: Theme;
@@ -22,11 +35,7 @@ export function ThemeProvider({
   switchable = false,
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(() => {
-    if (switchable) {
-      const stored = localStorage.getItem("theme");
-      return (stored as Theme) || defaultTheme;
-    }
-    return defaultTheme;
+    return switchable ? readStoredTheme(defaultTheme) : defaultTheme;
   });
 
   useEffect(() => {
@@ -38,7 +47,7 @@ export function ThemeProvider({
     }
 
     if (switchable) {
-      localStorage.setItem("theme", theme);
+      storeTheme(theme);
     }
   }, [theme, switchable]);
 
