@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import superjson from "superjson";
 import App from "./App";
 import { startLogin } from "./const";
+import { clearPreviewSessionToken, listenForLogout } from "./lib/authSession";
 import "./index.css";
 
 const queryClient = new QueryClient();
@@ -18,10 +19,17 @@ const redirectToLoginIfUnauthorized = (error: unknown) => {
 
   if (!isUnauthorized) return;
 
-  try { sessionStorage.removeItem("manus-cookie"); } catch { /* Storage can be denied. */ }
+  clearPreviewSessionToken();
 
   startLogin();
 };
+
+if (typeof window !== "undefined") {
+  listenForLogout(() => {
+    clearPreviewSessionToken();
+    if (window.location.pathname !== "/auth") window.location.assign("/auth");
+  });
+}
 
 queryClient.getQueryCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {
