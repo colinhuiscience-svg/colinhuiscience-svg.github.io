@@ -32,7 +32,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Build static frontend
-        run: pnpm exec vite build --base=/skystudio/
+        run: pnpm exec vite build --base=/
       - name: SPA fallback
         run: cp dist/public/index.html dist/public/404.html
       - name: Setup Pages
